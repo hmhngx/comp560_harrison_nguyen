@@ -1,12 +1,14 @@
 """Tests for report/check_bib.py and the committed report/references.bib.
 
-The two real entries are pinned to literals copied from the arXiv pages that were opened on 2026-11-19 (arXiv 2404.05405 and 1711.05101): a change to a verified field
-fails these tests until someone opens the page again. The unit tests build small entries and break one thing at a time. The integration test runs real
-pdflatex and bibtex on a tiny document that cites both entries and reads what comes out (it fails, not skips, when TeX is missing, as in tests/test_report_gate.py).
+The three real entries are pinned to literals copied from the arXiv pages that were opened on 2026-11-19 (arXiv 2404.05405 and 1711.05101) and on 2026-12-02
+(arXiv 1611.03530): a change to a verified field fails these tests until someone opens the page again. The unit tests build small entries and break one thing at
+a time. The integration test runs real pdflatex and bibtex on a tiny document that cites all three entries and reads what comes out (it fails, not skips,
+when TeX is missing, as in tests/test_report_gate.py). The last test pins report/dnu.sty, the style file that must sit beside report/main.tex, to the lab's template.
 """
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import re
 import shutil
 import subprocess
@@ -42,7 +44,18 @@ ADAMW = {
     "url": "https://arxiv.org/abs/1711.05101",
     "verified": "2026-11-19, https://arxiv.org/abs/1711.05101",
 }
-PINNED = {("misc", "allenzhu2024physics"): ANCHOR, ("inproceedings", "loshchilov2019decoupled"): ADAMW}
+ZHANG = {           # the page https://arxiv.org/abs/1611.03530 was opened on 2026-12-02: title, five authors in this order, "Published in ICLR 2017", cs.LG
+    "author": "Zhang, Chiyuan and Bengio, Samy and Hardt, Moritz and Recht, Benjamin and Vinyals, Oriol",
+    "title": "{Understanding deep learning requires rethinking generalization}",
+    "booktitle": "International Conference on Learning Representations",
+    "year": "2017",
+    "eprint": "1611.03530",
+    "archiveprefix": "arXiv",
+    "primaryclass": "cs.LG",
+    "url": "https://arxiv.org/abs/1611.03530",
+    "verified": "2026-12-02, https://arxiv.org/abs/1611.03530",
+}
+PINNED = {("misc", "allenzhu2024physics"): ANCHOR, ("inproceedings", "loshchilov2019decoupled"): ADAMW, ("inproceedings", "zhang2017understanding"): ZHANG}
 
 
 def entry_text(kind: str, key: str, fields: dict) -> str:
@@ -263,10 +276,10 @@ def test_problems_come_in_file_order_one_line_each():
 
 
 # ---- the committed bibliography --------------------------------------------------------------------------------------------------------------
-def test_the_committed_file_has_exactly_the_two_verified_entries_with_exactly_their_fields():
+def test_the_committed_file_has_exactly_the_three_verified_entries_with_exactly_their_fields():
     entries = cb.parse_bib(BIB.read_text(encoding="utf-8"))
     assert {(e.type, e.key): e.fields for e in entries} == PINNED
-    assert [e.key for e in entries] == ["allenzhu2024physics", "loshchilov2019decoupled"]
+    assert [e.key for e in entries] == ["allenzhu2024physics", "loshchilov2019decoupled", "zhang2017understanding"]
 
 
 def test_the_committed_file_is_clean_and_ascii():
@@ -277,7 +290,7 @@ def test_the_committed_file_is_clean_and_ascii():
 # ---- the command line ------------------------------------------------------------------------------------------------------------------------
 def test_main_exit_codes_and_output(tmp_path, capsys):
     assert cb.main([str(BIB)]) == 0
-    assert capsys.readouterr().out.strip() == f"{BIB}: 2 entries, no problems"
+    assert capsys.readouterr().out.strip() == f"{BIB}: 3 entries, no problems"
     bad = tmp_path / "bad.bib"
     bad.write_text(misc(year="2027"), encoding="utf-8")
     assert cb.main([str(bad)]) == 1
@@ -296,11 +309,12 @@ def test_main_with_a_tex_file_reports_uncited_entries_and_citations_without_an_e
     tex.write_text("Text \\citep{allenzhu2024physics} and \\citet{nobody2020x}. % \\cite{commented2020y}\n", encoding="utf-8")
     assert cb.main([str(BIB), "--tex", str(tex)]) == 1
     out = capsys.readouterr().out
-    assert "loshchilov2019decoupled: not cited in " in out and "citation key 'nobody2020x' has no entry" in out
+    assert "loshchilov2019decoupled: not cited in " in out and "zhang2017understanding: not cited in " in out
+    assert "citation key 'nobody2020x' has no entry" in out
     assert "commented2020y" not in out and "allenzhu2024physics: not cited" not in out
-    tex.write_text("\\citep{allenzhu2024physics,loshchilov2019decoupled}", encoding="utf-8")
+    tex.write_text("\\citep{allenzhu2024physics,loshchilov2019decoupled,zhang2017understanding}", encoding="utf-8")
     assert cb.main([str(BIB), "--tex", str(tex)]) == 0
-    assert capsys.readouterr().out.strip() == f"{BIB}: 2 entries, no problems"
+    assert capsys.readouterr().out.strip() == f"{BIB}: 3 entries, no problems"
 
 
 def test_main_with_an_unreadable_tex_file_is_exit_2(tmp_path, capsys):
@@ -310,9 +324,9 @@ def test_main_with_an_unreadable_tex_file_is_exit_2(tmp_path, capsys):
 
 def test_the_module_runs_as_a_command_from_another_folder(tmp_path):
     done = subprocess.run([sys.executable, "-m", "report.check_bib", str(BIB)], cwd=ROOT, capture_output=True, text=True)
-    assert done.returncode == 0 and "2 entries, no problems" in done.stdout, done.stdout + done.stderr
+    assert done.returncode == 0 and "3 entries, no problems" in done.stdout, done.stdout + done.stderr
     script = subprocess.run([sys.executable, str(ROOT / "report" / "check_bib.py"), str(BIB)], cwd=tmp_path, capture_output=True, text=True)
-    assert script.returncode == 0 and "2 entries, no problems" in script.stdout, script.stdout + script.stderr
+    assert script.returncode == 0 and "3 entries, no problems" in script.stdout, script.stdout + script.stderr
 
 
 # ---- gaps found by the planted-bug run -------------------------------------------------------------------------------------------------------
@@ -475,7 +489,7 @@ def test_a_byte_order_mark_at_the_start_of_the_file_is_ignored(tmp_path, capsys)
     path = tmp_path / "bom.bib"
     path.write_bytes(b"\xef\xbb\xbf" + BIB.read_bytes())
     assert cb.main([str(path)]) == 0
-    assert "2 entries, no problems" in capsys.readouterr().out
+    assert "3 entries, no problems" in capsys.readouterr().out
 
 
 def test_citations_without_an_entry_are_listed_in_sorted_order(tmp_path, capsys):
@@ -485,7 +499,7 @@ def test_citations_without_an_entry_are_listed_in_sorted_order(tmp_path, capsys)
     assert cb.main([str(BIB), "--tex", str(tex)]) == 1
     lines = capsys.readouterr().out.splitlines()
     assert [line.split(":")[0].split("'")[1] if line.startswith("citation") else line.split(":")[0] for line in lines] == [
-        "allenzhu2024physics", "loshchilov2019decoupled"] + sorted(keys)
+        "allenzhu2024physics", "loshchilov2019decoupled", "zhang2017understanding"] + sorted(keys)
 
 
 # ---- gaps left by the second planted-bug round -----------------------------------------------------------------------------------------------
@@ -535,7 +549,7 @@ TINY = r"""\documentclass{article}
 \usepackage{url}
 \hyphenpenalty=10000 \exhyphenpenalty=10000 \sloppy
 \begin{document}
-Weight decay follows \citet{loshchilov2019decoupled}; the anchor is \citep{allenzhu2024physics}.
+Weight decay follows \citet{loshchilov2019decoupled}; the anchor is \citep{allenzhu2024physics}; random labels are fitted \citep{zhang2017understanding}.
 \bibliographystyle{plainnat}
 \bibliography{references}
 \end{document}
@@ -547,7 +561,7 @@ def run_tool(args, cwd):
 
 
 @pytest.mark.integration
-def test_pdflatex_and_bibtex_accept_the_file_and_print_both_references_exactly(tmp_path):
+def test_pdflatex_and_bibtex_accept_the_file_and_print_all_three_references_exactly(tmp_path):
     for tool in ("pdflatex", "bibtex", "pdftotext"):
         assert shutil.which(tool), f"{tool} is not on PATH: the bibliography build test needs TeX (see report/README.md)"
     shutil.copy(BIB, tmp_path / "references.bib")
@@ -567,7 +581,39 @@ def test_pdflatex_and_bibtex_accept_the_file_and_print_both_references_exactly(t
     for expected in (
         "Zeyuan Allen-Zhu and Yuanzhi Li. Physics of Language Models: Part 3.3, Knowledge Capacity Scaling Laws. arXiv preprint arXiv:2404.05405, 2024.",
         "Ilya Loshchilov and Frank Hutter. Decoupled Weight Decay Regularization. In International Conference on Learning Representations, 2019.",
+        "Chiyuan Zhang, Samy Bengio, Moritz Hardt, Benjamin Recht, and Oriol Vinyals. Understanding deep learning requires rethinking generalization. In International Conference on Learning Representations, 2017.",
         "Loshchilov and Hutter [2019]",
         "[Allen-Zhu and Li, 2024]",
+        "[Zhang et al., 2017]",
     ):
         assert expected in text, (expected, text)
+
+
+# ---- the style file beside main.tex ----------------------------------------------------------------------------------------------------------
+def test_report_dnu_sty_is_the_lab_template_file_up_to_line_endings():
+    """N13: gate.build_pdf runs pdflatex in the folder of main.tex with no TEXINPUTS, so report/dnu.sty must sit beside report/main.tex, and it must stay the lab's file."""
+    beside_main, template = ROOT / "report" / "dnu.sty", ROOT / "report" / "template" / "dnu.sty"
+    assert beside_main.is_file() and not beside_main.is_symlink(), f"{beside_main} must be a regular file: pdflatex looks for dnu.sty in the folder of main.tex"
+    want = template.read_bytes().replace(b"\r\n", b"\n")      # a Windows checkout turns LF into CRLF, so compare without the carriage returns
+    assert want, f"{template} is empty"
+    got = beside_main.read_bytes().replace(b"\r\n", b"\n")
+    assert (len(got), hashlib.sha256(got).hexdigest()) == (len(want), hashlib.sha256(want).hexdigest())
+
+
+# ---- what report/README.md says about both files -------------------------------------------------------------------------------------------
+def test_report_readme_names_the_three_bibliography_entries_and_when_each_page_was_opened():
+    text = (ROOT / "report" / "README.md").read_text(encoding="utf-8")
+    assert len(re.findall(r"^@\w+\{", BIB.read_text(encoding="utf-8"), flags=re.M)) == 3
+    assert "pins the three committed entries" in text
+    assert "prints all three references exactly" in text and "prints both references" not in text
+    assert "(the anchor paper, AdamW and the Zhang paper on generalization)" in text
+    assert "2026-11-19" in text and "2026-12-02" in text
+    assert "the two committed entries" not in text and "(the anchor paper and AdamW)" not in text
+
+
+def test_report_readme_documents_the_style_file_that_sits_beside_main_tex():
+    text = (ROOT / "report" / "README.md").read_text(encoding="utf-8")
+    rows = [line for line in text.splitlines() if line.startswith("| `dnu.sty` |") and "SHA-256" not in line and "`0386" not in line]
+    assert len(rows) == 1, rows
+    for needle in ("template/dnu.sty", "beside `main.tex`", "TEXINPUTS", "test_report_bib.py"):
+        assert needle in rows[0], needle
