@@ -420,7 +420,7 @@ def build(root: Path | str = ROOT) -> dict[str, str]:
         out[f"e4.upe.w{d}"] = str(upe[cap])
         out[f"e4.updates.w{d}"] = f"{upe[cap] * 1000:,}"
 
-    # E6 curves: the logged epochs at 100%, the late window and the recall at epoch 4000, per run
+    # E6 curves: the logged epochs at 100%, the late window and the recall at epoch 4000, per run; and at width 64 the best recall at any logged epoch
     curves_rel = f"{RESULTS}/fig_e6_curves.csv"
     curves: dict[tuple[int, int], list[tuple[int, int]]] = defaultdict(list)
     entries: dict[int, set[int]] = defaultdict(set)
@@ -481,6 +481,8 @@ def build(root: Path | str = ROOT) -> dict[str, str]:
                     if len(at_end) != 1:
                         raise NumbersError(f"{curves_rel}: width {d} seed {s} has {len(at_end)} rows at epoch 4000")
                     out[f"e6.recall4000.w{d}.s{s}"] = str(at_end[0])
+                    if d == 64:   # the rung that never reached 100%: the most entries any logged epoch recalled
+                        out[f"e6.best.w{d}.s{s}"] = str(max(k for _, k in run))
                 else:
                     late.append(ext.count(w, "epochs_at_100", "by_seed", str(s), LATE_KEY))
                     if late[-1] > LAST_WINDOW:

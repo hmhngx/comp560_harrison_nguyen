@@ -91,6 +91,7 @@ PINNED = {
     "e6.recall4000.w16.s1": "147", "e6.recall4000.w16.s2": "158", "e6.recall4000.w16.s3": "154",
     "e6.recall4000.w32.s1": "316", "e6.recall4000.w32.s2": "311", "e6.recall4000.w32.s3": "316",
     "e6.recall4000.w64.s1": "610", "e6.recall4000.w64.s2": "633", "e6.recall4000.w64.s3": "623",
+    "e6.best.w64.s1": "637", "e6.best.w64.s2": "638", "e6.best.w64.s3": "636",   # the most entries any logged epoch recalled (first at epochs 3920, 1760, 1660), recomputed 2026-12-02
     "e6.mean.w16.early": "0.9351", "e6.mean.w16.late": "0.9526", "e6.mean.w32.early": "0.9636", "e6.mean.w32.late": "0.9733",
     "e6.mean.w64.early": "0.9684", "e6.mean.w64.late": "0.9754",
     "e6.bits.w8": "0.213", "e6.bits.w16": "0.566", "e6.bits.w32": "0.339", "e6.bits.w64": "none",
@@ -251,6 +252,8 @@ def raw_expected() -> dict[str, str]:
                 if arm == "e6":
                     out[f"e6.logged100.w{d}.s{s}"] = str(sum(1 for e, k in per_seed[s - 1] if k == n))
                     out[f"e6.recall4000.w{d}.s{s}"] = str(dict(per_seed[s - 1])[4000])
+                    if d == 64:
+                        out[f"e6.best.w{d}.s{s}"] = str(max(k for e, k in per_seed[s - 1]))
                 if arm == "e7w" and d == 64:
                     out[f"e7w.dipmin.w64.s{s}"] = word(dip_min(per_seed[s - 1], n))
         out[f"{arm}.holdingtotal"] = str(total_holding)
@@ -693,6 +696,45 @@ def test_the_late_window_of_e6_is_epochs_3010_to_4000(inputs):
     assert (built["e6.late100.w64.s1"], built["e6.logged100.w64.s1"]) == ("1", "2")
 
 
+def set_recalled(lines, d: int, n: int, seed: int, epoch: int, recalled: int):
+    """The curve rows with the one row of (width, seed, epoch) given a new recall count; the row must exist exactly once."""
+    prefix = f"{d},{n},{seed},{epoch},"
+    assert sum(l.startswith(prefix) for l in lines) == 1, prefix
+    return [prefix + str(recalled) if l.startswith(prefix) else l for l in lines]
+
+
+BEST_KEYS = [f"e6.best.w64.s{s}" for s in (1, 2, 3)]
+
+
+def test_the_best_count_keys_exist_for_width_64_only_one_per_seed(built):
+    assert sorted(k for k in built if k.startswith("e6.best.")) == BEST_KEYS
+
+
+@pytest.mark.parametrize("epoch", [10, 2500, 4000])
+def test_the_best_count_is_the_most_recalled_at_any_logged_epoch_including_the_first_and_the_last(inputs, epoch):
+    edit_curves(inputs, lambda lines: set_recalled(lines, 64, 640, 1, epoch, 639))   # seed 1's own best is 637 (epoch 3920) and its count at epoch 4000 is 610
+    built = mn.build(inputs)
+    assert [built[k] for k in BEST_KEYS] == ["639", "638", "636"]
+    assert built["e6.recall4000.w64.s1"] == ("639" if epoch == 4000 else "610")
+
+
+def test_the_best_count_is_not_the_count_at_epoch_4000_when_the_run_ended_lower(built):
+    assert [built[k] for k in BEST_KEYS] != [built[f"e6.recall4000.w64.s{s}"] for s in (1, 2, 3)]
+
+
+def test_the_best_count_of_a_run_is_at_least_its_count_at_epoch_4000_and_below_the_book_size(built):
+    # below the book size: the README calls width 64 the rung that never reached 100%, and no seed of it did
+    assert built["e6.reached.w64"] == "0"
+    for s in (1, 2, 3):
+        assert int(built[f"e6.recall4000.w64.s{s}"]) <= int(built[f"e6.best.w64.s{s}"]) < int(built["e6.n.w64"])
+
+
+def test_the_best_counts_of_the_three_seeds_do_not_leak_into_each_other(inputs):
+    edit_curves(inputs, lambda lines: set_recalled(lines, 64, 640, 3, 1000, 640))
+    built = mn.build(inputs)
+    assert [built[k] for k in BEST_KEYS] == ["637", "638", "640"]
+
+
 def test_a_missing_curve_or_one_with_a_different_entry_count_is_an_error(inputs):
     edit_curves(inputs, lambda lines: [l for l in lines if not l.startswith("16,160,1,")])
     with pytest.raises(mn.NumbersError, match="fig_e6_curves.csv"):
@@ -833,7 +875,7 @@ def test_every_value_equals_the_independent_recompute_from_the_raw_per_run_files
 
 
 def test_the_key_count_is_the_one_the_plan_documents(built):
-    assert len(built) == 304   # e4 39, e6 92 + 8 (next, updates), e7w 52, e7s 49, e7 7 + 3 (next), design 29 + 25
+    assert len(built) == 307   # e4 39, e6 92 + 3 (best, width 64) + 8 (next, updates), e7w 52, e7s 49, e7 7 + 3 (next), design 29 + 25
 
 
 def test_build_is_deterministic():
@@ -1106,9 +1148,14 @@ def test_e7_arms_that_disagree_about_the_rung_are_an_error(inputs):
 
 def test_the_new_keys_are_all_written_by_the_generator_and_documented_in_the_readme(built):
     readme = (ROOT / "report" / "README.md").read_text(encoding="utf-8")
-    for family in ("design.phone", "design.hold", "design.settled", "design.rule", "design.budget", "design.rung", "design.control", "design.runs", "design.regen", "e6.next", "e7.next", "e6.updates"):
+    for family in ("design.phone", "design.hold", "design.settled", "design.rule", "design.budget", "design.rung", "design.control", "design.runs", "design.regen", "e6.next", "e7.next", "e6.updates", "e6.best"):
         assert any(key.startswith(family + ".") for key in built), family
         assert family in readme, family
+
+
+def test_the_readme_states_how_many_keys_the_generator_writes(built):
+    readme = (ROOT / "report" / "README.md").read_text(encoding="utf-8")
+    assert f"{len(built)} in all" in readme
 
 
 def build_document(tmp_path: Path, body: str):

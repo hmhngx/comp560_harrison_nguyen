@@ -55,7 +55,7 @@ Exit status: 0 written or up to date; 1 with `--check` and the file differs or i
 
 `typed_numbers_matching(tex, values)` lists decimals and numbers of three or more digits typed in the prose that equal a generated value: use it on `main.tex` to find a result typed by hand.
 
-**Key families for the Experimental design section** (R5; 36 keys, 304 in all). The rules the keys state are constants in `make_numbers.py` that the code also applies, so a key cannot differ from the rule in force; the tests compare them with the locked scorer (`phonebook/score_e7_predictions.py`), the spec text and the generator of the phone book.
+**Key families for the Experimental design section** (R5 added 36 keys, 304 in all; the 3 `e6.best` keys added on 2026-12-02 make 307 in all). The rules the keys state are constants in `make_numbers.py` that the code also applies, so a key cannot differ from the rule in force; the tests compare them with the locked scorer (`phonebook/score_e7_predictions.py`), the spec text and the generator of the phone book.
 
 | Family | Says | Checked against |
 |---|---|---|
@@ -70,6 +70,7 @@ Exit status: 0 written or up to date; 1 with `--check` and the file differs or i
 | `design.regen.agree`, `.runs` | runs whose regenerated answers equal the teacher-forced count of the saved weights (126 of 126) | every `*.evaluation.json` |
 | `e6.next.*`, `e7.next.*` | the next rung on the ladder above each pass (`none` where E6 did not pass or at the top) | the ladder |
 | `e6.updates.*` | updates in 4000 epochs at the E6 rung of each width (updates per epoch times 4000) | the protocols |
+| `e6.best.w64.s1` to `.s3` | the most entries any logged epoch recalled in E6's width-64 run of each book seed, the rung that never reached 100% (`e6.recall4000.*` is the count at the last epoch, which can be lower) | the raw per-run `metrics.csv` files, recomputed apart from the generator; a test makes the best count follow the logged epochs |
 
 ## Checking the prose
 
