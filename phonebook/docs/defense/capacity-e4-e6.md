@@ -80,6 +80,7 @@ Read the status words literally: every capacity here is a statement about this b
 | C42 | E7 control book that was never trained on | 0 of 20 control entries recalled in all 18 E7 runs | [e7w_cells.csv](../../results/e7w_cells.csv), [e7s_cells.csv](../../results/e7s_cells.csv), [inputs/](../../inputs/) |
 | C43 | Arm S against E6 up to epoch 2000, where the step-down starts | 9 of 9 arm S runs recall the same number of entries as E6 at every logged epoch up to 2000 | [week_2026-11-13/](../../experiments/week_2026-11-13/), [fig_e6_curves.csv](../../results/fig_e6_curves.csv) |
 | C44 | E7 rules, quoted from the pre-registration | fixed before the runs: a run holds the book if at least 50 of its 100 logged epochs in 3001 to 4000 have every entry recalled; a rung passes at a budget if at least 2 of its 3 book seeds are perfect by it | [e7_predictions.json](../../preregistration/e7_predictions.json) |
+| C45 | Gradient updates per epoch (an epoch is one pass over the book) and in the epoch budget, at the E4 capacity rungs of widths 8, 16, 32, 64 and at the 640-entry rung of E6 and E7 | 14 entries: 1 per epoch, 1,000 updates in 1000 epochs; 113 entries: 2 per epoch, 2,000 updates in 1000 epochs; 226 entries: 4 per epoch, 4,000 updates in 1000 epochs; 453 entries: 8 per epoch, 8,000 updates in 1000 epochs; 640 entries: 10 per epoch, 40,000 updates in 4000 epochs | [week_2026-10-31/](../../experiments/week_2026-10-31/), [week_2026-11-13/](../../experiments/week_2026-11-13/) |
 
 ## 5. The mechanism
 
@@ -109,7 +110,7 @@ Read the status words literally: every capacity here is a statement about this b
 - Anything beyond memorization of the training pairs: the control book was never recalled, 0 of 20 in every run of E4, E6 and E7 [C13, C42], so this says nothing about generalization to new entries.
 - Anything about other data than random name-to-number entries.
 
-## 7. Sixteen hard questions
+## 7. Seventeen hard questions
 
 **Q1. What exactly is "capacity" here, and why is it a lower bound?**
 Answer. The capacity at a budget is the largest rung of the width's ladder such that it and every smaller rung pass, and a rung passes when at least 2 of its 3 book seeds recalled every entry exactly at some logged epoch up to the budget [C29]. It is a lower bound because the rung above it was only observed not to pass within that budget, because rungs are spaced by a factor of 1.40 to 2.00 [C27], and because a longer run can pass more: E6 lifted three of the four capacities [C17], and E7 lifted the fourth, at width 64, with the weight decay at 0.0 or a step-down [C30, C32].
@@ -174,6 +175,10 @@ Must mention. arm S cuts the learning rate after epoch 2000 and keeps the weight
 **Q16. Do the E7 models hold their full recall, and what are the exceptions?**
 Answer. By the rule fixed before the runs, a run holds if at least 50 of its last 100 logged epochs (3001 to 4000) are at full recall [C44]. Arm S holds in 9 of 9 runs, arm W in 8 of 9, and E6 in 0 of 9 at these widths [C36]. The exception is arm W at width 16 with seed 1: 13 of the last 100 logged epochs at full recall, isolated as in E6, although it ends at full recall [C34, C35]. Two arm W runs at width 64 settle and then dip, to 390 and to 25 of 640, and are back at full recall at epoch 4000; the second dip lasts until logged epoch 3990, so that run's full recall at epoch 4000 rests on a recovery in the last logged interval [C37]. The two dips hold the arm W mean accuracy at width 64 over 3001 to 4000 at 0.9928, and its trend is flat; that mean is one of the three misses [C38, C39, C40].
 Must mention. the holding rule (at least 50 of the last 100 logged epochs); arm S 9 of 9, arm W 8 of 9, E6 0 of 9; the exception arm W at width 16 with seed 1 (13 of 100); two width-64 dips to 390 and 25 of 640, back at full recall by epoch 4000 [C35, C36, C37, C44].
+
+**Q17. A wider model also gets more updates from the same number of epochs. Is "capacity grows with width" partly just "more updates"?**
+Answer. For the comparison across widths at one epoch budget, partly, and this study did not separate the two. An epoch is one pass over the book and the batch size is 64 [C02], so a bigger book takes more updates per epoch: 1 for 14 entries, 2 for 113, 4 for 226 and 8 for 453, which in 1000 epochs is 1,000, 2,000, 4,000 and 8,000 updates [C45]. The capacities of 14, 113, 226 and 453 entries at widths 8, 16, 32 and 64 [C04, C05, C06, C07] were therefore reached with different numbers of updates, and part of their rise with width may be the extra updates. It does not touch a comparison of one rung with itself: E6 trains E4's books again and its first 1000 epochs equal E4's [C24], so what it adds is more epochs at the same updates per epoch, and E7 changes one optimizer setting on the same books [C30, C31]. At the widest model's 640-entry rung, an epoch is 10 updates and the 4000 epochs of E6 and of both E7 arms are 40,000 updates [C45]. Runs with equal numbers of updates at every width were not made, so the width comparison stays a statement about epoch budgets, and every capacity stays a lower bound.
+Must mention. an epoch is a pass over the book and the batch size is 64, so the updates per epoch grow with the book (1, 2, 4, 8 and 10); the capacities across widths at one budget compare unequal numbers of updates and the two were not separated; a rung against itself at more epochs (E6 against E4) has the same updates per epoch; E7 changes one setting on the same books; every capacity is a lower bound [C02, C24, C30, C31, C45].
 
 ## 8. Glossary
 

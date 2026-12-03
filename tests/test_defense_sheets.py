@@ -45,8 +45,8 @@ PREFIX = {"replay": "R", "capacity": "C"}
 CLAIMS = {"replay": {5, 6, 7, 10}, "capacity": set(range(11, 21))}      # the capacity sheet quotes rows 11 to 20 (E4 to E7)
 SECTIONS = ["The question", "The claims and their status", "The design", "Numbers", "The mechanism", "What was not shown"]
 HEADINGS = {"replay": [*SECTIONS, "Twelve hard questions", "Glossary"],
-            "capacity": [*SECTIONS, "Sixteen hard questions", "Glossary"]}
-QUESTIONS = {"replay": 12, "capacity": 16}
+            "capacity": [*SECTIONS, "Seventeen hard questions", "Glossary"]}
+QUESTIONS = {"replay": 12, "capacity": 17}
 GLOSSARY = {
     "replay": ["exact recall", "update", "k", "joint recall", "stable_joint", "dip", "noise band", "sign rule",
                "unit of replication"],
@@ -1079,6 +1079,37 @@ def _c44() -> str:
             f"of its {rung.group(2)} book seeds are perfect by it")
 
 
+def e4_e6_e7_runs() -> list[dict]:
+    """Every run of the E4 and E6 protocols (the week of October 31) and of the E7 protocols, as the trainer recorded it."""
+    runs = []
+    for folder, pattern in ((WEEK, "e4_capacity_*"), (WEEK, "e6_extend_*"), (PHONEBOOK / E7_WEEK, "e7_*")):
+        for path in sorted(folder.glob(f"{pattern}/protocol.json")):
+            if "__interrupted" not in path.parent.name:
+                runs += json.loads(path.read_text(encoding="utf-8"))["runs"]
+    return runs
+
+
+def updates_per_epoch_of_rungs() -> dict[int, int]:
+    """{entries in the book: gradient updates per epoch}; every run must record the ceiling of its entries over its batch size, and runs on one book must agree."""
+    found: dict[int, set[int]] = collections.defaultdict(set)
+    for run in e4_e6_e7_runs():
+        assert run["updates_per_epoch"] == -(-run["n_train"] // run["batch_size"]), f"{run['id']}: the updates per epoch are not the entries over the batch size, rounded up"
+        found[run["n_train"]].add(run["updates_per_epoch"])
+    assert all(len(values) == 1 for values in found.values()), found
+    return {n: next(iter(values)) for n, values in found.items()}
+
+
+@number("C45", "experiments/week_2026-10-31/", E7_WEEK)
+def _c45() -> str:
+    per_epoch = updates_per_epoch_of_rungs()
+    capacities = [e4_capacity(d, 1000) for d in WIDTHS]
+    widest = e6_curves()["size"][64]
+    epochs = {(run["n_train"], run["epochs"]) for run in e4_e6_e7_runs()}
+    assert all((n, 1000) in epochs for n in capacities) and (widest, 4000) in epochs, "the budgets of the cited runs are not the 1000 and 4000 epochs of the sheet"
+    parts = [f"{n} entries: {per_epoch[n]} per epoch, {per_epoch[n] * 1000:,} updates in 1000 epochs" for n in capacities]
+    return "; ".join(parts) + f"; {widest} entries: {per_epoch[widest]} per epoch, {per_epoch[widest] * 4000:,} updates in 4000 epochs"
+
+
 # ------------------------------------------------------------------ reading a sheet
 
 CITE = re.compile(r"\[((?:[RC]\d{2})(?:,\s*[RC]\d{2})*)\]")
@@ -1591,3 +1622,80 @@ def test_sheets_link_to_each_other_and_to_the_results_document() -> None:
     assert "capacity-e4-e6.md" in sheet_text("replay") and "replay-ratio-e3-e5.md" in sheet_text("capacity")
     for key in SHEETS:
         assert "../../RESULTS.md" in sheet_text(key)
+
+
+NUMBER_WORDS = {12: "twelve", 17: "seventeen"}
+
+
+def test_results_md_states_how_many_hard_questions_each_sheet_has() -> None:
+    text = " ".join((PHONEBOOK / "RESULTS.md").read_text(encoding="utf-8").split())
+    assert f"({NUMBER_WORDS[QUESTIONS['replay']]} in the replay sheet, {NUMBER_WORDS[QUESTIONS['capacity']]} in the capacity sheet)" in text
+
+
+# ---- C45, the updates per epoch of the rungs, on small protocol files
+
+def run_record(n: int, per_epoch: int, batch: int = 64, epochs: int = 1000) -> dict:
+    return {"id": f"s1_n{n}/d8", "n_train": n, "updates_per_epoch": per_epoch, "batch_size": batch, "epochs": epochs}
+
+
+def write_protocol(folder: Path, runs: list[dict]) -> None:
+    folder.mkdir(parents=True)
+    (folder / "protocol.json").write_text(json.dumps({"runs": runs}), encoding="utf-8")
+
+
+@pytest.fixture
+def small_week(monkeypatch, tmp_path: Path) -> Path:
+    week = tmp_path / "week"
+    monkeypatch.setitem(globals(), "WEEK", week)
+    monkeypatch.setitem(globals(), "PHONEBOOK", tmp_path)
+    return week
+
+
+def test_registry_c45_reads_the_updates_per_epoch_of_each_book_size_from_every_family_of_protocols(small_week, tmp_path: Path) -> None:
+    write_protocol(small_week / "e4_capacity_a", [run_record(64, 1), run_record(65, 2), run_record(128, 2)])
+    write_protocol(small_week / "e6_extend_a", [run_record(129, 3, epochs=4000)])
+    write_protocol(tmp_path / E7_WEEK / "e7_w_a", [run_record(129, 3, epochs=4000), run_record(640, 10, epochs=4000)])
+    assert updates_per_epoch_of_rungs() == {64: 1, 65: 2, 128: 2, 129: 3, 640: 10}
+
+
+@pytest.mark.parametrize("record", [run_record(65, 1), run_record(64, 2), run_record(129, 2), run_record(10, 1, batch=4)],
+                         ids=["65 entries in one update", "64 entries in two updates", "129 entries in two updates", "10 entries at batch 4 in one update"])
+def test_registry_c45_notices_a_run_whose_updates_per_epoch_are_not_its_entries_over_its_batch_rounded_up(small_week, record) -> None:
+    write_protocol(small_week / "e4_capacity_a", [run_record(64, 1), record])
+    with pytest.raises(AssertionError, match="rounded up"):
+        updates_per_epoch_of_rungs()
+
+
+def test_registry_c45_notices_two_runs_on_one_book_size_that_disagree(small_week) -> None:
+    write_protocol(small_week / "e4_capacity_a", [run_record(64, 1), run_record(64, 2, batch=32)])
+    with pytest.raises(AssertionError):
+        updates_per_epoch_of_rungs()
+
+
+def test_registry_c45_notices_an_e7_protocol_that_disagrees_with_e4_and_e6(small_week, tmp_path: Path) -> None:
+    write_protocol(small_week / "e6_extend_a", [run_record(640, 10, epochs=4000)])
+    write_protocol(tmp_path / E7_WEEK / "e7_s_a", [run_record(640, 5, batch=128, epochs=4000)])
+    with pytest.raises(AssertionError):
+        updates_per_epoch_of_rungs()
+
+
+def test_registry_c45_skips_an_interrupted_attempt(small_week) -> None:
+    write_protocol(small_week / "e4_capacity_a", [run_record(64, 1)])
+    write_protocol(small_week / "e4_capacity_a__interrupted", [run_record(64, 7)])
+    assert updates_per_epoch_of_rungs() == {64: 1}
+
+
+def test_registry_c45_names_the_capacity_rungs_and_the_widest_rung_with_their_updates() -> None:
+    value = REGISTRY["C45"][1]()
+    assert value == ("14 entries: 1 per epoch, 1,000 updates in 1000 epochs; 113 entries: 2 per epoch, 2,000 updates in 1000 epochs; "
+                     "226 entries: 4 per epoch, 4,000 updates in 1000 epochs; 453 entries: 8 per epoch, 8,000 updates in 1000 epochs; "
+                     "640 entries: 10 per epoch, 40,000 updates in 4000 epochs")
+
+
+def test_q17_calls_the_640_entry_rung_the_widest_models_rung_as_q6_does_not_the_widest_rung() -> None:
+    """The ladder of books goes up to 905 entries, so "the widest rung" would read as the top of the ladder; the sheet's word for width 64 is "the widest model"."""
+    text = sheet_text("capacity")
+    q17 = text[text.index("**Q17."):text.index("## 8. Glossary")]
+    q6 = text[text.index("**Q6."):text.index("**Q7.")]
+    assert "widest model's 640-entry rung" in q6
+    assert "At the widest model's 640-entry rung, an epoch is 10 updates" in q17 and "the widest rung" not in q17
