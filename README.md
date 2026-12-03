@@ -9,6 +9,8 @@ We also assume you have read an informal account of how large language models an
 
 Assuming you have this prerequisite knowledge, clone this repo, create a virtual environment, and install the required packages (e.g., `pip install -r requirements.txt`). A GPU is _not_ required for this module. If you have a GPU and wish to use it, check your CUDA driver version and install the corresponding version of the `torch` package.
 
+To repeat the recorded experiments with the package versions they ran on (Python 3.12.10, torch 2.12.0, numpy 2.1.3, matplotlib 3.10.9, pytest 9.1.0), install `requirements-lock.txt` instead: `pip install -r requirements-lock.txt`.
+
 
 ## First Experiment: Train a memorization model
 

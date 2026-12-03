@@ -46,7 +46,8 @@ number and the newline, with no length hint. Counts are entries recalled out of 
    median time to joint recall is 40.0, 38.5, 38.5, 40.5, 44.0, 54.0 updates for k = 1, 2, 3, 4, 5, 9. By the
    pre-registered rule (which is a sign rule when the noise band is 0) only k = 2 beats k = 1: faster in 5 of 6
    phonebooks, by a median of 1.5 updates (about 4%). k = 3 ties it in the median, k = 4 and k = 5 are slower,
-   k = 9 is 15 updates slower, the dip in A deepens monotonically (9, 6.5, 4, 3, 2, 0.5 entries kept), and k = 1 is
+   k = 9 is slower in 5 of 6 phonebooks, by a median of 15.5 updates (the medians, 54.0 and 40.0, differ by 14.0),
+   the dip in A deepens monotonically (9, 6.5, 4, 3, 2, 0.5 entries kept), and k = 1 is
    by far the cheapest in sequences processed (800 against 1155 for k = 2).
 4. **Counts in the regime-change region are noisy by about one entry.** Two runs that differ only
    in how often accuracy is logged have different shuffle orders of the training batch, and exact
@@ -81,6 +82,10 @@ number and the newline, with no length hint. Counts are entries recalled out of 
    concern arm W (width 16: 2 holding seeds, not 3; width 64: a late mean of 0.9928 against a locked range of 0.9934 to 1.0; and the contrast between the arms that follows from the first).
    This is one learning rate, one schedule, three book seeds and random name-to-number data, and arm S changes the step size and the per-step decay together, so which of the two did
    the work in arm S is not separated.
+
+   **Figure and table.** The logged curves of the E6 runs and of both E7 arms at the three widths of E7 are in the table [`fig_e7_curves.csv`](results/fig_e7_curves.csv), one row per logged epoch of
+   each run. `report/figures.py` draws them in [`fig_e7_curves.pdf`](../report/figures/fig_e7_curves.pdf), and [`fig_capacity.pdf`](../report/figures/fig_capacity.pdf) shows the capacities of E4, E6 and E7.
+   This adds no claim and no number.
 
 ## Claims and evidence
 
@@ -172,6 +177,10 @@ Table: [`fig_e6_curves.csv`](results/fig_e6_curves.csv).
   epochs but was still rising, so no impossible rung has been shown for any width. In E4 and E6 the learning rate, schedule and weight decay were not varied. E4 and E6 vary only the width
   (2 layers and 2 heads throughout) and set it on the trainer command line, leaving `phonebook/config/phonebook.py` at its defaults. The scratch calibration behind the E6
   predictions (8 runs, not evidence) is archived in [`calibration/`](calibration/README.md), added after the write-up.
+- An epoch is one pass over the book, so a fixed epoch budget is more gradient updates for a bigger book: in E4's 1000 epochs a 14-entry book gets 1,000 updates (1 per epoch)
+  and a 453-entry book 8,000 (8 per epoch), and in the 4000 epochs of E6 and E7 a 640-entry book gets 40,000 (10 per epoch). Capacities compared across widths at the same epoch
+  budget (finding 5) therefore partly compare numbers of updates, which grow with the book; a rung compared with itself at more epochs (E6 against E4) has the same book and the same
+  updates per epoch, so only the training time differs. The updates per epoch of every run are in its `protocol.json`.
 - E7 varied the AdamW weight decay (0.0) and the learning-rate schedule (a tenfold step-down after epoch 2000), one at a time, at widths 16, 32 and 64, on E6's books with three book seeds per cell;
   the learning-rate level, batch size, gradient clipping, shape and kind of data were not varied. "Holds" means at least 50 of the last 100 logged epochs at 100%, a rule fixed before the runs. Arm S lowers
   the step size and, because AdamW decays every weight by learning rate times weight decay, the per-step decay together, so only arm W isolates the decay. Arm W at width 64 dips after settling in two of

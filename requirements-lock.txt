@@ -1,0 +1,8 @@
+# The package versions the recorded experiments ran on: pip install -r requirements-lock.txt
+# Source: the "environment" block in every protocol.json under phonebook/experiments (tests/test_requirements_lock.py compares them).
+# Python 3.12.10. PyTorch was the CPU build (torch_version 2.12.0+cpu in the protocols); a GPU build of the same number is a different wheel.
+# requirements.txt has the same four names without versions: use it for any recent versions, and this file to repeat the recorded runs.
+matplotlib==3.10.9
+numpy==2.1.3
+pytest==9.1.0
+torch==2.12.0
