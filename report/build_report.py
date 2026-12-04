@@ -194,8 +194,8 @@ def check_report(tex: str, bib_text: str, aux_text: str, log_text: str, pages: l
 
 
 # ---- polish: what a defect-free LaTeX run can still get wrong -------------------------------------------------------------
-# Layout warnings in the log, template text left in the PDF, the title and abstract word limits, text kept outside main.tex, and a
-# bibliography heading printed twice. check_build runs these after check_report; check_report itself is unchanged.
+# Layout warnings in the log, template text left in the PDF, the title and abstract word limits, text kept outside main.tex, a
+# bibliography heading printed twice, and [[ stubs left in the source. check_build runs these after check_report; check_report itself is unchanged.
 
 MAX_OVERFULL_PT = 1.0
 TITLE_WORDS = (8, 15)        # RP-08
@@ -350,5 +350,30 @@ def references_heading_problems(pages: list[str]) -> list[str]:
     return []
 
 
+STUB_SHOWN = 60  # characters of a stub that its problem line shows
+_STUB = re.compile(r"\[\[.*?(?:\]\]|$)", re.M)  # from [[ to the first ]] on the same line, or to the end of the line
+
+
+def stub_problems(tex: str) -> list[str]:
+    r"""Every stub left in the source, with its line number: a [[ that is not in a comment, shown up to the first ]] or the end of its line.
+
+    In this project text that is still to be written stands as [[R6: what is missing]]. Every other check can pass on a report whose
+    Introduction, Conclusion or Use of Artificial Intelligence is still such a stub, so any [[ counts, whatever it says inside. Lines are
+    numbered as an editor does (a form feed does not start a new one), which is why this does not use str.splitlines.
+    """
+    problems: list[str] = []
+    for number, line in enumerate(tex.split("\n"), start=1):
+        for found in _STUB.finditer(strip_comments(line)):
+            stub = " ".join(found.group(0).split())
+            if len(stub) > STUB_SHOWN:
+                head = stub[: STUB_SHOWN + 1]  # one character more, so that a word that ends exactly at the limit is kept
+                stub = (head.rsplit(" ", 1)[0] if " " in head else head[:STUB_SHOWN]) + " ..."
+            problems.append(f"stub left in the source (line {number}): '{stub}'")
+    return problems
+
+
 def polish_problems(tex: str, pages: list[str], log_text: str, max_overfull_pt: float = MAX_OVERFULL_PT) -> list[str]:
-    return layout_problems(log_text, max_overfull_pt) + leftover_template_text(pages) + word_count_problems(tex) + single_file_problems(tex) + references_heading_problems(pages)
+    return (
+        layout_problems(log_text, max_overfull_pt) + leftover_template_text(pages) + word_count_problems(tex) + single_file_problems(tex)
+        + references_heading_problems(pages) + stub_problems(tex)
+    )

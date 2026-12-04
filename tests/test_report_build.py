@@ -657,6 +657,96 @@ def test_references_heading_problems_only_a_line_that_is_exactly_the_word_counts
     assert br.references_heading_problems(["See References below", "References\n[1]", "My References list"]) == []
 
 
+# ---- stub_problems: text that is still to be written -------------------------------------------------------------------
+# In this project a stub is written [[R6: what is missing]]. Every other check can pass on a report whose Introduction, Conclusion or
+# Use of Artificial Intelligence is still a stub, so the gate refuses any double open bracket that is not in a comment.
+
+def test_stub_problems_names_each_stub_with_its_line_number():
+    tex = "\\title{[[R6: title, 8 to 15 words]]}\nText.\n\n[[R6: introduction]]\n"
+    assert br.stub_problems(tex) == [
+        "stub left in the source (line 1): '[[R6: title, 8 to 15 words]]'",
+        "stub left in the source (line 4): '[[R6: introduction]]'",
+    ]
+
+
+def test_stub_problems_lists_two_stubs_on_one_line_and_shows_the_stub_but_not_the_text_after_it():
+    tex = "[[R6: author]] and [[R6: date]]\n[[R6: conclusion]]\\label{endcontent} Text that follows the stub.\n"
+    assert br.stub_problems(tex) == [
+        "stub left in the source (line 1): '[[R6: author]]'",
+        "stub left in the source (line 1): '[[R6: date]]'",
+        "stub left in the source (line 2): '[[R6: conclusion]]'",
+    ]
+
+
+def test_stub_problems_any_double_bracket_is_a_stub_whatever_it_says_inside():
+    problems = br.stub_problems("[[TODO: cite]]\n[[R7: x]]\n[[ spaced ]]\n[[]]\n")
+    assert [problem.split("'")[1] for problem in problems] == ["[[TODO: cite]]", "[[R7: x]]", "[[ spaced ]]", "[[]]"]
+
+
+def test_stub_problems_shows_any_run_of_white_space_inside_a_stub_as_one_space():
+    assert br.stub_problems("[[R6:\tdiscussion   and\tlimits]]\n") == ["stub left in the source (line 1): '[[R6: discussion and limits]]'"]
+
+
+def test_stub_problems_ignores_a_stub_in_a_comment():
+    assert br.stub_problems("% Stubs marked [[R6: ...]] are not part of this draft.\nText. % [[R6: remove later]]\n") == []
+
+
+def test_stub_problems_an_escaped_percent_does_not_start_a_comment():
+    assert br.stub_problems("100\\% sure [[R6: why]]\n") == ["stub left in the source (line 1): '[[R6: why]]'"]
+
+
+def test_stub_problems_a_stub_with_no_closing_brackets_ends_at_the_end_of_its_line():
+    assert br.stub_problems("[[R6: unfinished\nprose with a closing ]] on the next line\n") == ["stub left in the source (line 1): '[[R6: unfinished'"]
+
+
+def test_stub_problems_shows_a_long_stub_cut_after_a_whole_word_within_60_characters_and_says_so():
+    stub = "[[R6: " + "word " * 40 + "]]"   # the 60th character ends a word
+    assert br.stub_problems(stub) == ["stub left in the source (line 1): '" + "[[R6: " + "word " * 10 + "word ...'"]
+
+
+def test_stub_problems_a_long_stub_is_cut_between_words_never_inside_one():
+    stub = "[[R6: " + "abcdefghi " * 10 + "]]"   # the 60th character is inside the sixth word
+    assert br.stub_problems(stub) == ["stub left in the source (line 1): '" + "[[R6: " + "abcdefghi " * 4 + "abcdefghi ...'"]
+
+
+def test_stub_problems_a_long_stub_with_no_space_to_cut_at_is_cut_at_60_characters():
+    assert br.stub_problems("[[R6:" + "x" * 70 + "]]") == ["stub left in the source (line 1): '" + "[[R6:" + "x" * 55 + " ...'"]
+
+
+@pytest.mark.parametrize("stub, shown", [
+    ("[[R6: " + "ab " * 17 + "a]]", "[[R6: " + "ab " * 17 + "a]]"),            # 60 characters: shown whole
+    ("[[R6: " + "ab " * 17 + "ab]]", "[[R6: " + "ab " * 16 + "ab ..."),         # 61 characters: cut before the last word
+])
+def test_stub_problems_a_stub_of_60_characters_is_shown_whole_and_one_of_61_is_cut(stub, shown):
+    assert len(stub) in (60, 61)
+    assert br.stub_problems(stub) == [f"stub left in the source (line 1): '{shown}'"]
+
+
+def test_stub_problems_ordinary_brackets_are_not_stubs():
+    tex = "See [one] pair, $x[i]$, \\cite[p.~3]{key}, \\\\[2pt] and \\Pr[X \\in [0, 1]] and a[b[0]].\n"
+    assert br.stub_problems(tex) == []
+
+
+def test_stub_problems_a_literal_double_bracket_is_written_with_a_space_or_an_empty_group_between_the_brackets():
+    assert br.stub_problems("[ [0, 1], [2, 3]] and [{}[a]]\n") == []
+
+
+def test_stub_problems_counts_lines_of_a_file_with_windows_line_ends():
+    assert br.stub_problems("a\r\nb\r\n[[R6: x]]\r\n") == ["stub left in the source (line 3): '[[R6: x]]'"]
+
+
+def test_stub_problems_a_form_feed_inside_a_line_does_not_shift_the_line_numbers():
+    assert br.stub_problems("a\fb\n[[R6: x]]\n") == ["stub left in the source (line 2): '[[R6: x]]'"]
+
+
+def test_stub_problems_a_stub_that_a_form_feed_cuts_short_is_still_found():
+    assert len(br.stub_problems("[[R6: x\fy\n")) == 1
+
+
+def test_stub_problems_a_document_without_a_stub_has_none():
+    assert br.stub_problems(title_of(10) + abstract_of(175)) == []
+
+
 # ---- polish_problems: all of it, in a fixed order ----------------------------------------------------------------------
 
 GOOD_POLISH_TEX = title_of(10) + abstract_of(175) + "\\input{numbers}\n"
@@ -672,8 +762,8 @@ def test_polish_problems_a_compliant_report_has_none():
     assert br.polish_problems(GOOD_POLISH_TEX, ["A title\nAn author", "References\n[1] Li"], "") == []
 
 
-def test_polish_problems_lists_layout_then_leftovers_then_words_then_files_then_references():
-    tex = abstract_of(1) + "\\input{intro}\n"
+def test_polish_problems_lists_layout_then_leftovers_then_words_then_files_then_references_then_stubs():
+    tex = abstract_of(1) + "\\input{intro}\n[[R6: introduction]]\n"
     pages = ["Author Name", "References\nReferences"]
     log = "Overfull \\hbox (12.3pt too wide) in paragraph at lines 4--5\n"
     assert br.polish_problems(tex, pages, log) == [
@@ -683,4 +773,11 @@ def test_polish_problems_lists_layout_then_leftovers_then_words_then_files_then_
         "abstract has 1 word; the guideline asks for 150 to 200",
         "text comes from another file (\\input{intro}): the gate reads main.tex only, so its sections, captions and citations are not checked",
         "the heading 'References' is printed 2 times (pages 2, 2)",
+        "stub left in the source (line 3): '[[R6: introduction]]'",
     ]
+
+
+def test_polish_problems_a_stub_fails_a_report_that_passes_every_other_check():
+    pages = ["A title\nAn author", "References\n[1] Li"]
+    assert br.polish_problems(GOOD_POLISH_TEX, pages, "") == []
+    assert br.polish_problems(GOOD_POLISH_TEX + "[[R6: conclusion]]\n", pages, "") == ["stub left in the source (line 4): '[[R6: conclusion]]'"]

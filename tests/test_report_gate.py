@@ -375,11 +375,28 @@ def test_check_build_refuses_text_kept_in_another_file(tmp_path):
     ]
 
 
+def test_check_build_refuses_a_stub_in_a_document_that_passes_every_other_gate(tmp_path):
+    tex, out = project(tmp_path, GOOD_TEX.replace("\\section{Introduction}x", "\\section{Introduction}[[R6: introduction]]"))
+    result = gate.check_build(tex, out, run=FakeTeX(), which=which_everything)
+    assert result.problems == ["stub left in the source (line 3): '[[R6: introduction]]'"]
+
+
 def test_main_prints_the_polish_problems_and_fails(tmp_path, capsys):
     tex, _ = project(tmp_path, BARE_TEX)
     assert gate.main([str(tex)], run=FakeTeX(log=OVERFULL), which=which_everything) == 1
     out = capsys.readouterr().out
     assert "FAIL: 3 problems" in out and "  - overfull box: 12.3pt too wide in paragraph at lines 4--5" in out
+
+
+def test_main_fails_and_names_every_stub_left_in_the_source(tmp_path, capsys):
+    stubbed = GOOD_TEX.replace("\\section{Introduction}x", "\\section{Introduction}[[R6: introduction]]").replace("\\section{Conclusion}z", "\\section{Conclusion}[[R6: conclusion]]")
+    tex, _ = project(tmp_path, stubbed)
+    assert gate.main([str(tex)], run=FakeTeX(), which=which_everything) == 1
+    out = capsys.readouterr().out
+    assert "FAIL: 2 problems" in out
+    assert "  - stub left in the source (line 3): '[[R6: introduction]]'" in out
+    assert "  - stub left in the source (line 5): '[[R6: conclusion]]'" in out
+    assert "PASS" not in out
 
 
 def test_check_build_clean_document_has_no_problems_and_reports_the_measurements(tmp_path):
