@@ -41,6 +41,11 @@ def report_numbers() -> dict[str, str]:
     return dict(re.findall(r"^\\reportnumdef\{([^}]+)\}\{([^}]*)\}$", text, flags=re.M))
 
 
+def epochs(n: dict[str, str], key: str) -> str:
+    """An epoch count as RESULTS.md writes it, without the thousands separator that report/numbers.tex prints for the report ("1000", not "1,000")."""
+    return n[key].replace(",", "")
+
+
 # ---- the E5 sentence about k = 9 ---------------------------------------------------------------------------------------------------------------
 def test_the_k9_sentence_gives_the_paired_gain_the_count_of_phonebooks_and_both_medians():
     data = json.loads((PHONEBOOK / "results" / "e5_analysis.json").read_text(encoding="utf-8"))["lr"]["0.001"]
@@ -59,9 +64,9 @@ def test_the_old_wording_of_the_k9_gap_is_gone():
 def test_limits_say_how_many_updates_an_epoch_holds_with_the_figures_of_the_protocols():
     n = report_numbers()
     limits = flat(between(raw(), "## Limits", "## Next steps"))
-    expected = (f"An epoch is one pass over the book, so a fixed epoch budget is more gradient updates for a bigger book: in E4's {n['design.epochs.e4']} epochs a "
+    expected = (f"An epoch is one pass over the book, so a fixed epoch budget is more gradient updates for a bigger book: in E4's {epochs(n, 'design.epochs.e4')} epochs a "
                 f"{n['e4.cap.w8.b1000']}-entry book gets {n['e4.updates.w8']} updates ({n['e4.upe.w8']} per epoch) and a {n['e4.cap.w64.b1000']}-entry book "
-                f"{n['e4.updates.w64']} ({n['e4.upe.w64']} per epoch), and in the {n['design.epochs.e6']} epochs of E6 and E7 a {n['e6.n.w64']}-entry book gets "
+                f"{n['e4.updates.w64']} ({n['e4.upe.w64']} per epoch), and in the {epochs(n, 'design.epochs.e6')} epochs of E6 and E7 a {n['e6.n.w64']}-entry book gets "
                 f"{n['e6.updates.w64']} ({n['design.upe.n640']} per epoch).")
     assert expected in limits
 

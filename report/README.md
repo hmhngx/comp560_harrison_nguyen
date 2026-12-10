@@ -48,7 +48,7 @@ Both refuse to overwrite an existing file unless `--force` is given; exit 1 with
 
 ## The numbers file
 
-The report text never types a result. It says `\num{e7w.bits.w64}`; the key is defined in `numbers.tex`, which `make_numbers.py` writes from the tracked result files. Keys are lower-case words, digits and dots (`e4.cap.w64.b1000`: E4 capacity, width 64, budget 1000). An unknown key is a LaTeX error (`Package numbers Error: Undefined number key`), which the gate reports, never a blank.
+The report text never types a result. It says `\num{e7w.bits.w64}`; the key is defined in `numbers.tex`, which `make_numbers.py` writes from the tracked result files. Keys are lower-case words, digits and dots (`e4.cap.w64.b1000`: E4 capacity, width 64, budget 1000). An unknown key is a LaTeX error (`Package numbers Error: Undefined number key`), which the gate reports, never a blank. A whole number of 1,000 or more is printed with thousands separators, as the two figures do (`\num{design.epochs.e6}` prints 4,000): `render()` groups it when `numbers.tex` is written, while `build()` keeps the plain digits that the generator computes with.
 
 ```bash
 python -m report.make_numbers            # write report/numbers.tex

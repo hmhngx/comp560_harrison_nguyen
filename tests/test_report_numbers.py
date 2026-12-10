@@ -1,8 +1,10 @@
 """Tests for report/make_numbers.py (R1): every number the report prints comes from report/numbers.tex through \\num{key}.
 
-Three layers check each value. (1) PINNED: headline literals typed from the verified recompute outputs of 2026-11-18. (2) RAW: an independent
+Four layers check each value. (1) PINNED: headline literals typed from the verified recompute outputs of 2026-11-18. (2) RAW: an independent
 recompute from the per-run metrics.csv files, written here without importing anything from phonebook/ or from the generator. (3) the committed
-report/numbers.tex must equal what the generator writes now. The generator itself reads only tracked files: the derived files in phonebook/results,
+report/numbers.tex must equal what the generator writes now. (4) PRINTED: render() prints a whole number of 1,000 or more with thousands
+separators (build() keeps the plain digits), and the committed file prints the 37 such values as typed here. The generator itself reads only
+tracked files: the derived files in phonebook/results,
 the E4/E6/E7 protocol.json files, the three control books and the three E7 arm W width-64 metrics files (for the dips).
 """
 from __future__ import annotations
@@ -389,6 +391,37 @@ def test_render_refuses_a_value_that_could_break_the_tex_file(bad_value):
 def test_render_refuses_a_key_outside_the_documented_alphabet(bad_key):
     with pytest.raises(mn.NumbersError):
         mn.render({bad_key: "1"})
+
+
+# ---- the TeX file: thousands separators -------------------------------------------------------------------------------------------------------
+def printed_values(text: str) -> dict[str, str]:
+    """The key and the printed value of every reportnumdef line of a numbers file."""
+    return dict(re.findall(r"^\\reportnumdef\{([^}]+)\}\{([^}]*)\}$", text, flags=re.M))
+
+
+def with_separators(plain: str) -> str:
+    """The rule written out again here, apart from the generator: a whole number of 1,000 or more gets thousands separators; anything else stays as it is."""
+    return f"{int(plain):,}" if re.fullmatch(r"[1-9][0-9]{3,}", plain) else plain
+
+
+@pytest.mark.parametrize("plain, printed", [
+    ("1000", "1,000"), ("2000", "2,000"), ("3001", "3,001"), ("4000", "4,000"), ("9999", "9,999"), ("10000", "10,000"), ("110656", "110,656"), ("1000000", "1,000,000"),
+])
+def test_render_prints_a_whole_number_of_1000_or_more_with_thousands_separators(plain, printed):
+    assert printed_values(mn.render({"a.x": plain})) == {"a.x": printed}
+
+
+@pytest.mark.parametrize("value", ["0", "7", "64", "905", "999", "0.1", "0.9351", "1.0000", "1000.5", "none", "never", "yes", "moving", "3,064", "110,656", "e6", "d64", "0100"])
+def test_render_leaves_every_other_value_as_it_is(value):
+    """A short number, a decimal (its whole part is not a count), a word, a number already grouped and a string with a leading zero are never touched."""
+    assert printed_values(mn.render({"a.x": value})) == {"a.x": value}
+
+
+def test_no_whole_number_of_1000_or_more_is_printed_without_separators(built):
+    printed = printed_values(mn.render(built))
+    assert set(printed) == set(built)
+    assert [key for key, value in printed.items() if re.fullmatch(r"[0-9]{4,}", value)] == []
+    assert {key: value for key, value in printed.items() if value != with_separators(built[key])} == {}
 
 
 # ---- using the keys in the report -----------------------------------------------------------------------------------------------------------
@@ -888,6 +921,34 @@ def test_the_committed_numbers_tex_is_what_the_generator_writes_now(built):
     assert committed == mn.render(built).encode("utf-8")
 
 
+# ---- layer 4: what the committed file prints for the whole numbers of 1,000 or more that build() keeps as plain digits (37 of the 307 keys) ----
+PRINTED_WITH_SEPARATORS = {
+    "design.budget.4": "1,000", "design.epochs.e4": "1,000", "design.epochs.e6": "4,000", "design.hold.from": "3,001", "design.s.step": "2,000",
+    "e6.firstbudget.w8": "2,000", "e6.firstbudget.w16": "4,000", "e6.firstbudget.w32": "3,000",
+    "e6.first.w8.s1": "1,050", "e6.first.w8.s2": "1,050", "e6.first.w8.s3": "1,730", "e6.first.w16.s1": "3,270", "e6.first.w16.s2": "1,210", "e6.first.w16.s3": "3,200",
+    "e6.first.w32.s2": "2,960",
+    "e7w.firstbudget.w16": "2,000", "e7w.firstbudget.w32": "2,000", "e7w.firstbudget.w64": "2,000",
+    "e7w.first.w16.s1": "2,020", "e7w.first.w16.s2": "1,310", "e7w.first.w16.s3": "1,830", "e7w.first.w32.s2": "1,660", "e7w.first.w32.s3": "1,770",
+    "e7w.first.w64.s1": "1,310", "e7w.first.w64.s2": "1,270", "e7w.first.w64.s3": "1,500",
+    "e7s.firstbudget.w16": "3,000", "e7s.firstbudget.w32": "3,000", "e7s.firstbudget.w64": "3,000",
+    "e7s.first.w16.s1": "2,010", "e7s.first.w16.s2": "1,210", "e7s.first.w16.s3": "2,510", "e7s.first.w32.s2": "2,010", "e7s.first.w32.s3": "2,010",
+    "e7s.first.w64.s1": "2,010", "e7s.first.w64.s2": "2,010", "e7s.first.w64.s3": "2,010",
+}
+
+
+def test_build_keeps_these_37_whole_numbers_of_1000_or_more_as_plain_digits(built):
+    """The generator computes with the plain digits (int(out["design.epochs.e6"])), so build() must keep them; only render() groups them."""
+    assert len(PRINTED_WITH_SEPARATORS) == 37
+    assert {key for key, value in built.items() if re.fullmatch(r"[0-9]{4,}", value)} == set(PRINTED_WITH_SEPARATORS)
+    assert {key: built[key] for key in PRINTED_WITH_SEPARATORS} == {key: value.replace(",", "") for key, value in PRINTED_WITH_SEPARATORS.items()}
+
+
+def test_the_committed_numbers_tex_prints_them_with_separators_as_typed_here():
+    committed = printed_values((ROOT / "report" / "numbers.tex").read_text(encoding="utf-8").replace("\r\n", "\n"))
+    assert {key: committed[key] for key in PRINTED_WITH_SEPARATORS} == PRINTED_WITH_SEPARATORS
+    assert [key for key, value in committed.items() if re.fullmatch(r"[0-9]{4,}", value)] == []
+
+
 def test_main_writes_the_file_and_check_mode_accepts_it_then_rejects_a_changed_copy(tmp_path, capsys):
     out = tmp_path / "numbers.tex"
     assert mn.main(["--out", str(out)]) == 0
@@ -1172,6 +1233,14 @@ def test_keys_print_their_values_on_a_real_build(tmp_path):
     assert br.parse_log(result.log_text)["errors"] == []
     text = " ".join(" ".join(gate.pdf_pages(result.pdf)).split())
     assert "Batch 64, bits 0.188, parameters 110,656, none none." in text
+
+
+@pytest.mark.integration
+def test_whole_numbers_of_1000_or_more_print_with_separators_on_a_real_build_and_short_numbers_and_decimals_do_not(tmp_path):
+    result = build_document(tmp_path, "Epochs \\num{design.epochs.e6}, budget \\num{design.budget.4}, from \\num{design.hold.from}, rung \\num{e6.n.w64}, mean \\num{e6.mean.w16.late}.")
+    assert br.parse_log(result.log_text)["errors"] == []
+    text = " ".join(" ".join(gate.pdf_pages(result.pdf)).split())
+    assert "Epochs 4,000, budget 1,000, from 3,001, rung 640, mean 0.9526." in text
 
 
 @pytest.mark.integration
