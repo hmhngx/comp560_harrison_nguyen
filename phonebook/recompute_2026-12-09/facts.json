@@ -1,0 +1,2180 @@
+{
+ "bits_entry": {
+  "v": "32.575",
+  "label": "Bits in one phone number",
+  "src": "phonebook/create_phonebook.py; defense sheet C01",
+  "how": "log2(800 x 800 x 10,000) = 32.575 bits"
+ },
+ "n_cap_runs": {
+  "v": "126",
+  "label": "Capacity runs recomputed from raw logs",
+  "src": "phonebook/experiments/week_2026-10-31 and week_2026-11-13",
+  "how": "E4 96 + E6 12 + E7 18 runs, all read from metrics.csv"
+ },
+ "ctrl_max": {
+  "v": "0",
+  "label": "Most control entries ever recalled in any capacity run",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json, phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv): the 20-entry control book scored 0 in every one of 126 runs"
+ },
+ "ctrl_n": {
+  "v": "20",
+  "label": "Entries in the control book",
+  "src": "phonebook/inputs/capacity_seed1_control.txt",
+  "how": "count of lines"
+ },
+ "e4_runs": {
+  "v": "96",
+  "label": "E4 runs",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_runs": {
+  "v": "12",
+  "label": "E6 runs (widths 8, 16, 32, 64 x 3 seeds)",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7_runs": {
+  "v": "18",
+  "label": "E7 runs (2 arms x 3 widths x 3 seeds)",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_wide_runs": {
+  "v": "9",
+  "label": "E6 runs at widths 16, 32, 64",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7_arm_runs": {
+  "v": "9",
+  "label": "Runs per E7 arm",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "strict_n": {
+  "v": "30",
+  "label": "Runs whose strict generation was recounted",
+  "src": "phonebook/experiments/*/**/d*.evaluation.json",
+  "how": "greedy generation count equals the logged recall at epoch 4000 and the teacher-forced count in all 30 E6/E7 runs; control generated 0 of 20 in all"
+ },
+ "prefix_e6_e4": {
+  "v": "12",
+  "label": "E6 runs whose first 1000 epochs equal E4's",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); every logged recall count equal"
+ },
+ "prefix_s_e6": {
+  "v": "9",
+  "label": "Arm S runs whose first 2000 epochs equal E6's",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); every logged recall count equal"
+ },
+ "upd_epoch_640": {
+  "v": "10",
+  "label": "Updates per epoch at 640 entries",
+  "src": "defense sheet C45; batch size 64",
+  "how": "640 entries / batch 64 = 10"
+ },
+ "upd_640_4000": {
+  "v": "40,000",
+  "label": "Updates in 4000 epochs at 640 entries",
+  "src": "defense sheet C45",
+  "how": "10 per epoch x 4000 epochs"
+ },
+ "lr": {
+  "v": "0.001",
+  "label": "Base learning rate of every capacity run",
+  "src": "each run's protocol.json (126 runs)",
+  "how": "read from the protocol.json of every capacity run; no mismatch"
+ },
+ "wd_default": {
+  "v": "0.1",
+  "label": "AdamW weight decay in E4, E6 and arm S",
+  "src": "each run's protocol.json (126 runs); train.py default",
+  "how": "read from the protocol.json of the 96 E4, 12 E6 and 9 arm S runs; no mismatch"
+ },
+ "step_shrink": {
+  "v": "0.0001",
+  "label": "Per-step shrink of every weight at lr 0.001 and weight decay 0.1",
+  "src": "AdamW's decoupled decay (weights are multiplied by 1 - lr x weight decay each step)",
+  "how": "learning rate x weight decay = 0.001 x 0.1"
+ },
+ "step_shrink_s": {
+  "v": "0.00001",
+  "label": "Per-step shrink in arm S after epoch 2000",
+  "src": "completion_core/schedule.py + each arm S protocol.json",
+  "how": "0.0001 x 0.1 = 0.00001 (learning rate cut to a tenth, weight decay unchanged)"
+ },
+ "cap8": {
+  "v": "14",
+  "label": "E4 capacity at 1000 epochs, width 8 (entries)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); largest rung with 2 of 3 seeds perfect, all smaller rungs passing"
+ },
+ "params8": {
+  "v": "3,064",
+  "label": "Parameters at the width-8 capacity rung (median over seeds)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "bpp8": {
+  "v": "0.149",
+  "label": "Bits per parameter at the width-8 E4 capacity",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "14 x 32.575 / 3,064"
+ },
+ "fp10_8": {
+  "v": "470 to 790",
+  "label": "First epoch at which all 10 entries are recalled, width 8 (range over 3 seeds)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap8_100": {
+  "v": "none",
+  "label": "E4 capacity at 100 epochs, width 8",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap8_300": {
+  "v": "none",
+  "label": "E4 capacity at 300 epochs, width 8",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap8_500": {
+  "v": "none",
+  "label": "E4 capacity at 500 epochs, width 8",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap8_1000": {
+  "v": "14",
+  "label": "E4 capacity at 1000 epochs, width 8",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap16": {
+  "v": "113",
+  "label": "E4 capacity at 1000 epochs, width 16 (entries)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); largest rung with 2 of 3 seeds perfect, all smaller rungs passing"
+ },
+ "params16": {
+  "v": "9,216",
+  "label": "Parameters at the width-16 capacity rung (median over seeds)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "bpp16": {
+  "v": "0.399",
+  "label": "Bits per parameter at the width-16 E4 capacity",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "113 x 32.575 / 9,216"
+ },
+ "fp10_16": {
+  "v": "200 to 220",
+  "label": "First epoch at which all 10 entries are recalled, width 16 (range over 3 seeds)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap16_100": {
+  "v": "none",
+  "label": "E4 capacity at 100 epochs, width 16",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap16_300": {
+  "v": "20",
+  "label": "E4 capacity at 300 epochs, width 16",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap16_500": {
+  "v": "40",
+  "label": "E4 capacity at 500 epochs, width 16",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap16_1000": {
+  "v": "113",
+  "label": "E4 capacity at 1000 epochs, width 16",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap32": {
+  "v": "226",
+  "label": "E4 capacity at 1000 epochs, width 32 (entries)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); largest rung with 2 of 3 seeds perfect, all smaller rungs passing"
+ },
+ "params32": {
+  "v": "30,720",
+  "label": "Parameters at the width-32 capacity rung (median over seeds)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "bpp32": {
+  "v": "0.240",
+  "label": "Bits per parameter at the width-32 E4 capacity",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "226 x 32.575 / 30,720"
+ },
+ "fp10_32": {
+  "v": "110 to 120",
+  "label": "First epoch at which all 10 entries are recalled, width 32 (range over 3 seeds)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap32_100": {
+  "v": "none",
+  "label": "E4 capacity at 100 epochs, width 32",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap32_300": {
+  "v": "160",
+  "label": "E4 capacity at 300 epochs, width 32",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap32_500": {
+  "v": "226",
+  "label": "E4 capacity at 500 epochs, width 32",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap32_1000": {
+  "v": "226",
+  "label": "E4 capacity at 1000 epochs, width 32",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap64": {
+  "v": "453",
+  "label": "E4 capacity at 1000 epochs, width 64 (entries)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); largest rung with 2 of 3 seeds perfect, all smaller rungs passing"
+ },
+ "params64": {
+  "v": "110,656",
+  "label": "Parameters at the width-64 capacity rung (median over seeds)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "bpp64": {
+  "v": "0.133",
+  "label": "Bits per parameter at the width-64 E4 capacity",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "453 x 32.575 / 110,656"
+ },
+ "fp10_64": {
+  "v": "60 to 70",
+  "label": "First epoch at which all 10 entries are recalled, width 64 (range over 3 seeds)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap64_100": {
+  "v": "20",
+  "label": "E4 capacity at 100 epochs, width 64",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap64_300": {
+  "v": "320",
+  "label": "E4 capacity at 300 epochs, width 64",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap64_500": {
+  "v": "320",
+  "label": "E4 capacity at 500 epochs, width 64",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "cap64_1000": {
+  "v": "453",
+  "label": "E4 capacity at 1000 epochs, width 64",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e4_top_rung": {
+  "v": "905",
+  "label": "Largest rung on the width-64 ladder",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "rungs 10, 20, 40, 80, 160, 226, 320, 453, 640, 905"
+ },
+ "e4_boundary_moving": {
+  "v": "3",
+  "label": "Widths (of 4) whose E4 boundary was still moving",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "capacity at 500 epochs differs from capacity at 1000"
+ },
+ "bpp_lo": {
+  "v": "0.13",
+  "label": "Lowest E4 bits per parameter",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "min over widths"
+ },
+ "bpp_hi": {
+  "v": "0.40",
+  "label": "Highest E4 bits per parameter",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "max over widths"
+ },
+ "n8": {
+  "v": "20",
+  "label": "Entries in the E6/E7 rung at width 8",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "first rung that failed in E4 at width 8"
+ },
+ "e6_first_8": {
+  "v": "1050 / 1050 / 1730",
+  "label": "E6 first epoch at 100%, width 8, seeds 1/2/3",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_end_8": {
+  "v": "20 / 20 / 20",
+  "label": "E6 entries recalled at epoch 4000, width 8, seeds 1/2/3",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_pass_8": {
+  "v": "yes",
+  "label": "E6 rung passes by epoch 4000, width 8",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); 2 of 3 seeds reach 100% on some logged epoch"
+ },
+ "e6_passbud_8": {
+  "v": "2000",
+  "label": "E6 first passing budget, width 8",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "n16": {
+  "v": "160",
+  "label": "Entries in the E6/E7 rung at width 16",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "first rung that failed in E4 at width 16"
+ },
+ "e6_first_16": {
+  "v": "3270 / 1210 / 3200",
+  "label": "E6 first epoch at 100%, width 16, seeds 1/2/3",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_end_16": {
+  "v": "147 / 158 / 154",
+  "label": "E6 entries recalled at epoch 4000, width 16, seeds 1/2/3",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_pass_16": {
+  "v": "yes",
+  "label": "E6 rung passes by epoch 4000, width 16",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); 2 of 3 seeds reach 100% on some logged epoch"
+ },
+ "e6_passbud_16": {
+  "v": "4000",
+  "label": "E6 first passing budget, width 16",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "n32": {
+  "v": "320",
+  "label": "Entries in the E6/E7 rung at width 32",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "first rung that failed in E4 at width 32"
+ },
+ "e6_first_32": {
+  "v": "940 / 2960 / never",
+  "label": "E6 first epoch at 100%, width 32, seeds 1/2/3",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_end_32": {
+  "v": "316 / 311 / 316",
+  "label": "E6 entries recalled at epoch 4000, width 32, seeds 1/2/3",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_pass_32": {
+  "v": "yes",
+  "label": "E6 rung passes by epoch 4000, width 32",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); 2 of 3 seeds reach 100% on some logged epoch"
+ },
+ "e6_passbud_32": {
+  "v": "3000",
+  "label": "E6 first passing budget, width 32",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "n64": {
+  "v": "640",
+  "label": "Entries in the E6/E7 rung at width 64",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "first rung that failed in E4 at width 64"
+ },
+ "e6_first_64": {
+  "v": "never / never / never",
+  "label": "E6 first epoch at 100%, width 64, seeds 1/2/3",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_end_64": {
+  "v": "610 / 633 / 623",
+  "label": "E6 entries recalled at epoch 4000, width 64, seeds 1/2/3",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_pass_64": {
+  "v": "no",
+  "label": "E6 rung passes by epoch 4000, width 64",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); 2 of 3 seeds reach 100% on some logged epoch"
+ },
+ "e6_passbud_64": {
+  "v": "none",
+  "label": "E6 first passing budget, width 64",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_best_d64": {
+  "v": "637 / 638 / 636",
+  "label": "E6 width 64: best recall at any logged epoch, seeds 1/2/3",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_best_d64_rng": {
+  "v": "636 to 638",
+  "label": "E6 width 64: range of best recall",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_best_d64_dash": {
+  "v": "636\u2013638",
+  "label": "E6 width 64: range of best recall (tile)",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_mean_a_64": {
+  "v": "0.9684",
+  "label": "E6 width 64: mean share recalled, epochs 1001-2000",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); mean over 3 seeds x 100 logged epochs"
+ },
+ "e6_mean_b_64": {
+  "v": "0.9754",
+  "label": "E6 width 64: mean share recalled, epochs 3001-4000",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_mean_b_64_pct": {
+  "v": "97.5",
+  "label": "E6 width 64: mean percent recalled, epochs 3001-4000",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_gain_64_pts": {
+  "v": "0.7",
+  "label": "E6 width 64: rise in percentage points between those windows",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "difference of the two means x 100"
+ },
+ "e6_iso_lo": {
+  "v": "1",
+  "label": "E6 widths 16/32: fewest logged epochs at 100% (of 400) among seeds that reach it",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_iso_hi": {
+  "v": "21",
+  "label": "E6 widths 16/32: most logged epochs at 100% (of 400)",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_end16": {
+  "v": "147, 158, 154",
+  "label": "E6 width 16 recall at epoch 4000, seeds 1/2/3 (of 160)",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_end32": {
+  "v": "316, 311, 316",
+  "label": "E6 width 32 recall at epoch 4000, seeds 1/2/3 (of 320)",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_end64": {
+  "v": "610, 633, 623",
+  "label": "E6 width 64 recall at epoch 4000, seeds 1/2/3 (of 640)",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_end16_rng": {
+  "v": "147 to 158",
+  "label": "E6 width 16 recall at epoch 4000 (range)",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_end32_rng": {
+  "v": "311 to 316",
+  "label": "E6 width 32 recall at epoch 4000 (range)",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_end100_wide": {
+  "v": "0",
+  "label": "E6 runs (widths 16, 32, 64) at 100% at epoch 4000",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_hold_wide": {
+  "v": "0",
+  "label": "E6 runs (widths 16, 32, 64) that hold 100%",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); hold = at least 50 of the last 100 logged epochs at 100%"
+ },
+ "e6_hold8": {
+  "v": "3",
+  "label": "E6 width-8 runs that hold 100%",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_closest32": {
+  "v": "319 of 320 at epoch 740",
+  "label": "E6 width 32 seed 3: closest to 100%",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e6_loss64": {
+  "v": "0.0094 to 0.0128",
+  "label": "E6 width 64: training loss at epoch 4000 (range over seeds)",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv; metrics.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); Train Loss column, 4 decimals as logged"
+ },
+ "e7w_first_16": {
+  "v": "2020 / 1310 / 1830",
+  "label": "E7 arm W first epoch at 100%, width 16, seeds 1/2/3",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7w_late_16": {
+  "v": "13 / 100 / 100",
+  "label": "E7 arm W logged epochs at 100% among the last 100, width 16, seeds 1/2/3",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7w_passbud_16": {
+  "v": "2000",
+  "label": "E7 arm W first passing budget, width 16",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7w_first_32": {
+  "v": "820 / 1660 / 1770",
+  "label": "E7 arm W first epoch at 100%, width 32, seeds 1/2/3",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7w_late_32": {
+  "v": "100 / 100 / 100",
+  "label": "E7 arm W logged epochs at 100% among the last 100, width 32, seeds 1/2/3",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7w_passbud_32": {
+  "v": "2000",
+  "label": "E7 arm W first passing budget, width 32",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7w_first_64": {
+  "v": "1310 / 1270 / 1500",
+  "label": "E7 arm W first epoch at 100%, width 64, seeds 1/2/3",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7w_late_64": {
+  "v": "95 / 90 / 100",
+  "label": "E7 arm W logged epochs at 100% among the last 100, width 64, seeds 1/2/3",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7w_passbud_64": {
+  "v": "2000",
+  "label": "E7 arm W first passing budget, width 64",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7w_end100": {
+  "v": "9",
+  "label": "E7 arm W runs at 100% at epoch 4000",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7w_hold": {
+  "v": "8",
+  "label": "E7 arm W runs that hold 100%",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); at least 50 of the last 100 logged epochs at 100%"
+ },
+ "e7s_first_16": {
+  "v": "2010 / 1210 / 2510",
+  "label": "E7 arm S first epoch at 100%, width 16, seeds 1/2/3",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7s_late_16": {
+  "v": "100 / 100 / 100",
+  "label": "E7 arm S logged epochs at 100% among the last 100, width 16, seeds 1/2/3",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7s_passbud_16": {
+  "v": "3000",
+  "label": "E7 arm S first passing budget, width 16",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7s_first_32": {
+  "v": "940 / 2010 / 2010",
+  "label": "E7 arm S first epoch at 100%, width 32, seeds 1/2/3",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7s_late_32": {
+  "v": "100 / 100 / 100",
+  "label": "E7 arm S logged epochs at 100% among the last 100, width 32, seeds 1/2/3",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7s_passbud_32": {
+  "v": "3000",
+  "label": "E7 arm S first passing budget, width 32",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7s_first_64": {
+  "v": "2010 / 2010 / 2010",
+  "label": "E7 arm S first epoch at 100%, width 64, seeds 1/2/3",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7s_late_64": {
+  "v": "100 / 100 / 100",
+  "label": "E7 arm S logged epochs at 100% among the last 100, width 64, seeds 1/2/3",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7s_passbud_64": {
+  "v": "3000",
+  "label": "E7 arm S first passing budget, width 64",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7s_end100": {
+  "v": "9",
+  "label": "E7 arm S runs at 100% at epoch 4000",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7s_hold": {
+  "v": "9",
+  "label": "E7 arm S runs that hold 100%",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); at least 50 of the last 100 logged epochs at 100%"
+ },
+ "e7_end100": {
+  "v": "18",
+  "label": "E7 runs (both arms) at 100% at epoch 4000",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7_hold": {
+  "v": "17",
+  "label": "E7 runs (both arms) that hold 100%",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7w_d64_first_max": {
+  "v": "1500",
+  "label": "E7 arm W width 64: latest first epoch at 100% over the 3 seeds",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7w_d64_first_min": {
+  "v": "1270",
+  "label": "E7 arm W width 64: earliest first epoch at 100%",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7s_at2010": {
+  "v": "6",
+  "label": "E7 arm S runs that first reach 100% at epoch 2010",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7s_d64_first": {
+  "v": "2010",
+  "label": "E7 arm S width 64: first epoch at 100% in all 3 seeds",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7_d64_end": {
+  "v": "640",
+  "label": "Entries recalled at epoch 4000 by every E7 width-64 run",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7w_loss64": {
+  "v": "0.0000 to 0.0001",
+  "label": "E7 arm W width 64: training loss at epoch 4000 (range)",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv; metrics.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); Train Loss column"
+ },
+ "e7s_loss64": {
+  "v": "0.0000",
+  "label": "E7 arm S width 64: training loss at epoch 4000 (range)",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv; metrics.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); Train Loss column"
+ },
+ "e7s_loss64_2000": {
+  "v": "0.0136 to 0.0141",
+  "label": "E7 arm S width 64: training loss at epoch 2000, just before the step-down (range)",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv; metrics.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv); Train Loss column"
+ },
+ "dip1_min": {
+  "v": "390",
+  "label": "E7 arm W width 64 seed 1: lowest recall during its dip (of 640)",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "dip1_span": {
+  "v": "3700 to 3740",
+  "label": "E7 arm W width 64 seed 1: epochs of the dip",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "dip2_min": {
+  "v": "25",
+  "label": "E7 arm W width 64 seed 2: lowest recall during its dip (of 640)",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "dip2_span": {
+  "v": "3900 to 3990",
+  "label": "E7 arm W width 64 seed 2: epochs of the dip",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "dip_settled_gt": {
+  "v": "2000",
+  "label": "Epochs both width-64 arm W runs had been at 100% before their dip (at least)",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "first dip epoch minus settled_from: 2390 and 2630 epochs"
+ },
+ "w16s1_late": {
+  "v": "13",
+  "label": "E7 arm W width 16 seed 1: logged epochs at 100% among the last 100",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "w_mean_a_64": {
+  "v": "0.9928",
+  "label": "E7 arm W width 64: mean share recalled, epochs 1001-2000",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "w_mean_b_64": {
+  "v": "0.9928",
+  "label": "E7 arm W width 64: mean share recalled, epochs 3001-4000",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "w_hold16": {
+  "v": "2",
+  "label": "E7 arm W width 16: seeds (of 3) that hold 100%",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "w_hold32": {
+  "v": "3",
+  "label": "E7 arm W width 32: seeds that hold 100%",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "w_hold64": {
+  "v": "3",
+  "label": "E7 arm W width 64: seeds that hold 100%",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "bpp64_e7": {
+  "v": "0.188",
+  "label": "Bits per parameter at width 64 after E7 (lower bound)",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "640 x 32.575 / 110,656 (median params 110,656) = 0.188"
+ },
+ "e7_pred_hit": {
+  "v": "41",
+  "label": "E7: pre-registered predictions that hit",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "count of result = HIT or HIT (exact) (the repo's own mechanical scorer output; read, not recomputed)"
+ },
+ "e7_pred_n": {
+  "v": "44",
+  "label": "E7: pre-registered predictions scored",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "hits + misses (trend lines, checks, tripwires and the story line are reported, not scored)"
+ },
+ "e7_pred_exact": {
+  "v": "25",
+  "label": "E7: predictions that hit exactly",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "count of result = HIT (exact)"
+ },
+ "e7_pred_miss": {
+  "v": "3",
+  "label": "E7: predictions that missed",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "count of result = MISS"
+ },
+ "e4_pred_hit": {
+  "v": "23",
+  "label": "E4: pre-registered predictions that hit",
+  "src": "phonebook/results/e4_prediction_scores.json",
+  "how": "count of result = HIT or HIT (exact) (the repo's own mechanical scorer output; read, not recomputed)"
+ },
+ "e4_pred_n": {
+  "v": "23",
+  "label": "E4: pre-registered predictions scored",
+  "src": "phonebook/results/e4_prediction_scores.json",
+  "how": "hits + misses (trend lines, checks, tripwires and the story line are reported, not scored)"
+ },
+ "e4_pred_exact": {
+  "v": "13",
+  "label": "E4: predictions that hit exactly",
+  "src": "phonebook/results/e4_prediction_scores.json",
+  "how": "count of result = HIT (exact)"
+ },
+ "e4_pred_miss": {
+  "v": "0",
+  "label": "E4: predictions that missed",
+  "src": "phonebook/results/e4_prediction_scores.json",
+  "how": "count of result = MISS"
+ },
+ "e6_pred_hit": {
+  "v": "17",
+  "label": "E6: pre-registered predictions that hit",
+  "src": "phonebook/results/e6_prediction_scores.json",
+  "how": "count of result = HIT or HIT (exact) (the repo's own mechanical scorer output; read, not recomputed)"
+ },
+ "e6_pred_n": {
+  "v": "17",
+  "label": "E6: pre-registered predictions scored",
+  "src": "phonebook/results/e6_prediction_scores.json",
+  "how": "hits + misses (trend lines, checks, tripwires and the story line are reported, not scored)"
+ },
+ "e6_pred_exact": {
+  "v": "8",
+  "label": "E6: predictions that hit exactly",
+  "src": "phonebook/results/e6_prediction_scores.json",
+  "how": "count of result = HIT (exact)"
+ },
+ "e6_pred_miss": {
+  "v": "0",
+  "label": "E6: predictions that missed",
+  "src": "phonebook/results/e6_prediction_scores.json",
+  "how": "count of result = MISS"
+ },
+ "e5_pred_hit": {
+  "v": "13",
+  "label": "E5: pre-registered predictions that hit",
+  "src": "phonebook/results/e5_prediction_scores.json",
+  "how": "count of result = HIT or HIT (exact) (the repo's own mechanical scorer output; read, not recomputed)"
+ },
+ "e5_pred_n": {
+  "v": "15",
+  "label": "E5: pre-registered predictions scored",
+  "src": "phonebook/results/e5_prediction_scores.json",
+  "how": "hits + misses (trend lines, checks, tripwires and the story line are reported, not scored)"
+ },
+ "e5_pred_exact": {
+  "v": "4",
+  "label": "E5: predictions that hit exactly",
+  "src": "phonebook/results/e5_prediction_scores.json",
+  "how": "count of result = HIT (exact)"
+ },
+ "e5_pred_miss": {
+  "v": "2",
+  "label": "E5: predictions that missed",
+  "src": "phonebook/results/e5_prediction_scores.json",
+  "how": "count of result = MISS"
+ },
+ "e7_tw_n": {
+  "v": "10",
+  "label": "E7: pre-registered tripwires",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "count of entries with result TRIPWIRE FIRED or TRIPWIRE NOT FIRED"
+ },
+ "e7_tw_fired": {
+  "v": "2",
+  "label": "E7: tripwires that fired",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "count of result = TRIPWIRE FIRED (w_d64_passes, both_large)"
+ },
+ "e7_pred_hit_ratio": {
+  "v": "41 of 44",
+  "label": "E7 predictions hit",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "41 hits of 44 scored"
+ },
+ "e7_pred_seed_lines_hit": {
+  "v": "24 of 24",
+  "label": "E7: the 24 scored lines on seeds perfect, passing, first budget and ending at 100% all hit",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "all lines whose 'what' starts with seeds perfect / passes / first passing budget / seeds at 100 percent at epoch 4000 are HIT; recomputed below"
+ },
+ "e1_replay_joint": {
+  "v": "33 to 51",
+  "label": "E1: update at which both books are first recalled together (replay), range over 3 scenarios",
+  "src": "phonebook/results/e1_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e1_replay_dip": {
+  "v": "8",
+  "label": "E1: fewest entries of A recalled during replay (range over 3 scenarios)",
+  "src": "phonebook/results/e1_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e1_plain_b": {
+  "v": "31 to 44",
+  "label": "E1: update at which plain fine-tuning first recalls all of B (range)",
+  "src": "phonebook/results/e1_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e1_plain_a0": {
+  "v": "12 to 17",
+  "label": "E1: update by which plain fine-tuning has lost all of A (range)",
+  "src": "phonebook/results/e1_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e2_replay_joint": {
+  "v": "36 to 48",
+  "label": "E2: update at which both books are first recalled together (replay), range over 3 scenarios",
+  "src": "phonebook/results/e2_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e2_replay_dip": {
+  "v": "8 to 9",
+  "label": "E2: fewest entries of A recalled during replay (range over 3 scenarios)",
+  "src": "phonebook/results/e2_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e2_plain_b": {
+  "v": "32 to 43",
+  "label": "E2: update at which plain fine-tuning first recalls all of B (range)",
+  "src": "phonebook/results/e2_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e2_plain_a0": {
+  "v": "12 to 19",
+  "label": "E2: update by which plain fine-tuning has lost all of A (range)",
+  "src": "phonebook/results/e2_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e12_scen": {
+  "v": "6",
+  "label": "Scenarios in which replay recalled 10 of 10 of both books at 100 and 300 updates (E1 3 + E2 3)",
+  "src": "phonebook/results/e1_endpoints.csv, e2_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e1_seed42_plain_b": {
+  "v": "44",
+  "label": "Chart scenario (E1, checkpoint seed 42): update at which plain fine-tuning first recalls all of B",
+  "src": "phonebook/experiments/week_2026-10-07/e1_matched_lr/d0_seed42/plain/metrics.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e1_seed42_plain_a0": {
+  "v": "17",
+  "label": "Chart scenario: update by which plain fine-tuning has lost all of A",
+  "src": "same",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e1_seed42_replay_joint": {
+  "v": "51",
+  "label": "Chart scenario: update at which replay first has both books at 10 of 10",
+  "src": "phonebook/experiments/week_2026-10-07/e1_matched_lr/d0_seed42/replay_a1b1/metrics.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e1_seed42_replay_dip": {
+  "v": "8",
+  "label": "Chart scenario: fewest entries of A recalled during replay",
+  "src": "same",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e1_seed42_replay_dip_at": {
+  "v": "4",
+  "label": "Chart scenario: update at which replay's A dips lowest",
+  "src": "same",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "l2_readouts": {
+  "v": "180",
+  "label": "L2-SP (run, budget) readouts in E1, E1b, E2",
+  "src": "phonebook/results/e1_endpoints.csv, e1b_endpoints.csv, e2_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv); E1 54 + E2 54 + E1b 72"
+ },
+ "l2_a8": {
+  "v": "69",
+  "label": "L2-SP readouts that kept at least 8 of A's 10 entries",
+  "src": "same",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "l2_b8": {
+  "v": "47",
+  "label": "L2-SP readouts that learned at least 8 of B's 10 entries",
+  "src": "same",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "l2_b8_maxA": {
+  "v": "4",
+  "label": "Most entries of A kept by any L2-SP readout that learned at least 8 of B",
+  "src": "same",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "l2_both5": {
+  "v": "0",
+  "label": "L2-SP readouts with at least 5 of A and at least 5 of B",
+  "src": "same",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "l2_best_sum_hi": {
+  "v": "14",
+  "label": "Best L2-SP A+B total at 100 or 300 updates in any E1/E2 scenario (replay: 20)",
+  "src": "phonebook/results/e1_endpoints.csv, e2_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_med": {
+  "v": "40.0, 38.5, 38.5, 40.5, 44.0, 54.0",
+  "label": "E5 median updates to stable joint recall, k = 1, 2, 3, 4, 5, 9 (lr 0.001)",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv); median of 3 inits per phonebook, then median over 6 phonebooks"
+ },
+ "e5_med_1": {
+  "v": "40.0",
+  "label": "E5 median updates to stable joint recall at k = 1",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_med_2": {
+  "v": "38.5",
+  "label": "E5 median updates to stable joint recall at k = 2",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_med_3": {
+  "v": "38.5",
+  "label": "E5 median updates to stable joint recall at k = 3",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_med_4": {
+  "v": "40.5",
+  "label": "E5 median updates to stable joint recall at k = 4",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_med_5": {
+  "v": "44.0",
+  "label": "E5 median updates to stable joint recall at k = 5",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_med_9": {
+  "v": "54.0",
+  "label": "E5 median updates to stable joint recall at k = 9",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_faster_2": {
+  "v": "5",
+  "label": "E5: phonebooks (of 6) where k = 2 is faster than k = 1",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_gain_2": {
+  "v": "1.5",
+  "label": "E5: median updates saved by k = 2 against k = 1 (negative = slower)",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_faster_3": {
+  "v": "3",
+  "label": "E5: phonebooks (of 6) where k = 3 is faster than k = 1",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_gain_3": {
+  "v": "0.5",
+  "label": "E5: median updates saved by k = 3 against k = 1 (negative = slower)",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_faster_4": {
+  "v": "1",
+  "label": "E5: phonebooks (of 6) where k = 4 is faster than k = 1",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_gain_4": {
+  "v": "\u22121.5",
+  "label": "E5: median updates saved by k = 4 against k = 1 (negative = slower)",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_faster_5": {
+  "v": "1",
+  "label": "E5: phonebooks (of 6) where k = 5 is faster than k = 1",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_gain_5": {
+  "v": "\u22126.0",
+  "label": "E5: median updates saved by k = 5 against k = 1 (negative = slower)",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_faster_9": {
+  "v": "1",
+  "label": "E5: phonebooks (of 6) where k = 9 is faster than k = 1",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_gain_9": {
+  "v": "\u221215.5",
+  "label": "E5: median updates saved by k = 9 against k = 1 (negative = slower)",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_gain9_abs": {
+  "v": "15.5",
+  "label": "E5: median extra updates at k = 9 against k = 1",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_k9_slower": {
+  "v": "5",
+  "label": "E5: phonebooks (of 6) where k = 9 is slower than k = 1",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_dip": {
+  "v": "9.0, 6.5, 4.0, 3.0, 2.0, 0.5",
+  "label": "E5 median fewest entries of A recalled (the dip), k = 1, 2, 3, 4, 5, 9",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_dip_1": {
+  "v": "9.0",
+  "label": "E5 dip at k = 1",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_dip_9": {
+  "v": "0.5",
+  "label": "E5 dip at k = 9",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_seq": {
+  "v": "800, 1,155, 1,540, 2,025, 2,640, 5,400",
+  "label": "E5 sequences processed to stable joint recall, k = 1, 2, 3, 4, 5, 9",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv); median updates x (10 + 10k)"
+ },
+ "e5_seq_1": {
+  "v": "800",
+  "label": "E5 sequences processed at k = 1",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_seq_2": {
+  "v": "1,155",
+  "label": "E5 sequences processed at k = 2",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_k2_gains": {
+  "v": "\u22121, 3, 2, 1, 2, 1",
+  "label": "E5: updates saved by k = 2 in each phonebook (2, 4, 7, 8, 9, 12)",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_single_k2": {
+  "v": "15 faster, 1 tied, 2 slower",
+  "label": "E5 single runs (18 pairs): k = 2 against k = 1",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_single_k3": {
+  "v": "10 faster, 2 tied, 6 slower",
+  "label": "E5 single runs (18 pairs): k = 3 against k = 1",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_single_k9": {
+  "v": "1 faster, 0 tied, 17 slower",
+  "label": "E5 single runs (18 pairs): k = 9 against k = 1",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_single_k2_faster": {
+  "v": "15",
+  "label": "E5 single runs where k = 2 is faster than k = 1 (of 18)",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_plain_a0": {
+  "v": "18",
+  "label": "E5 plain fine-tuning runs (of 18) that end with A at 0 of 10",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_plain_joint": {
+  "v": "0",
+  "label": "E5 plain fine-tuning runs that ever reach joint recall",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_noise": {
+  "v": "0",
+  "label": "E5 largest spread of stable_joint among runs that differ only in the shuffle seed",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv); 6 configurations x 6 shuffle seeds"
+ },
+ "e5_noise_cfg": {
+  "v": "6",
+  "label": "E5 noise-arm configurations",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_phonebooks": {
+  "v": "6",
+  "label": "Independent phonebooks in E5",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "phonebooks 2, 4, 7, 8, 9, 12"
+ },
+ "e5_binom": {
+  "v": "7/64 = 0.109",
+  "label": "Chance of at least 5 faster phonebooks out of 6 if there were no effect (fair coin)",
+  "src": "arithmetic",
+  "how": "(C(6,5) + C(6,6)) / 2^6 = 7/64"
+ },
+ "e5_main_runs": {
+  "v": "270",
+  "label": "E5 main grid: 108 (lr 0.001) + 72 + 72 (other learning rates) + 18 plain controls",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv); counted by (phonebook, init, lr, k) key"
+ },
+ "e3_runs": {
+  "v": "60",
+  "label": "E3 runs (3 checkpoints x 5 values of k x 4 learning rates)",
+  "src": "phonebook/results/e3_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e3_med_lr001": {
+  "v": "41, 40, 39, 44, 54",
+  "label": "E3 median updates to stable joint recall at lr 0.001, k = 1, 2, 3, 5, 9",
+  "src": "phonebook/results/e3_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_lr_k1": {
+  "v": "40.0",
+  "label": "E5 k = 1 median at lr 0.001",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_lr_k1_003": {
+  "v": "19.0",
+  "label": "E5 median updates to stable joint recall at k = 1, lr 0.003",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_lr_k1_001": {
+  "v": "40.0",
+  "label": "E5 median updates to stable joint recall at k = 1, lr 0.001",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_lr_k1_0003": {
+  "v": "96.5",
+  "label": "E5 median updates to stable joint recall at k = 1, lr 0.0003",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "sep_lr1e4_exact": {
+  "v": "5",
+  "label": "September: entries of A kept exactly (of 10) after adapting to B at lr 0.0001 for 100 epochs",
+  "src": "phonebook/sweep_lr/out_lr_0.0001/metrics.csv",
+  "how": "final-epoch Val Seq Acc x 10"
+ },
+ "sep_lr1e4_tok": {
+  "v": "93.85",
+  "label": "September: token accuracy on A at lr 0.0001, 100 epochs (percent)",
+  "src": "phonebook/sweep_lr/out_lr_0.0001/metrics.csv",
+  "how": "final-epoch Val Token Acc"
+ },
+ "sep_lr3e4_exact": {
+  "v": "0",
+  "label": "September: entries of A kept exactly at lr 0.0003, 100 epochs",
+  "src": "phonebook/sweep_lr/out_lr_0.0003/metrics.csv",
+  "how": "final-epoch Val Seq Acc x 10"
+ },
+ "sep_hi_lr_exact": {
+  "v": "0",
+  "label": "September: most entries of A kept at any learning rate of 0.0003 or higher (100 epochs)",
+  "src": "phonebook/sweep_lr/out_lr_*/metrics.csv",
+  "how": "max over the four runs"
+ },
+ "sep_l2_lams": {
+  "v": "2 / 5 / 5",
+  "label": "September: smallest tested L2-SP strength keeping all 10 of A, for Phase-A checkpoints seed 42 / 123 / 999",
+  "src": "phonebook/sweep_lr/seeded/*/metrics.csv",
+  "how": "first lambda on each tested grid with final Val Seq Acc = 100%"
+ },
+ "pil_l2_B": {
+  "v": "0 of 10",
+  "label": "Sept 30 week: entries of B recalled exactly by L2-SP (lambda 2, seed 42)",
+  "src": "phonebook/experiments/week_2026-09-30/run_2026-10-04/summary.csv",
+  "how": "strict generation count from historical_l2sp_lambda2.evaluation.json"
+ },
+ "pil_l2_tok": {
+  "v": "26.92",
+  "label": "Sept 30 week: B token accuracy of L2-SP lambda 2 (percent)",
+  "src": "same",
+  "how": "token_correct / token_total in the evaluation file"
+ },
+ "pil_k1_B": {
+  "v": "0 of 10",
+  "label": "Sept 30 week: entries of B recalled exactly by replay k = 1 (the September run)",
+  "src": "same",
+  "how": "strict generation count"
+ },
+ "pil_k1_tok": {
+  "v": "61.54",
+  "label": "Sept 30 week: B token accuracy of replay k = 1 (percent)",
+  "src": "same",
+  "how": "token_correct / token_total"
+ },
+ "pil_lr1e4_100": {
+  "v": "0 / 1 / 0",
+  "label": "Replay at lr 0.0001, 100 updates: entries of B recalled exactly, Phase-A checkpoints seed 42 / 123 / 999",
+  "src": "phonebook/experiments/week_2026-09-30/*/summary.csv",
+  "how": "strict generation counts 0 / 1 / 0"
+ },
+ "pil_lr1e3_100": {
+  "v": "10 / 10 / 10",
+  "label": "Replay at lr 0.001, 100 updates: entries of B recalled exactly, checkpoints seed 42 / 123 / 999",
+  "src": "phonebook/experiments/week_2026-09-30/*/summary.csv",
+  "how": "strict generation counts"
+ },
+ "pil_lr1e4_500": {
+  "v": "10 and 10 of 10",
+  "label": "Replay at lr 0.0001, 500 updates (seed 42): entries of A and B recalled exactly",
+  "src": "phonebook/experiments/week_2026-09-30/run_2026-10-04/summary.csv",
+  "how": "strict generation counts"
+ },
+ "pil_joint": {
+  "v": "10 and 10 of 10",
+  "label": "Fresh joint training from scratch (lr 0.001, 100 updates): entries of A and B recalled",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_b_only_B": {
+  "v": "10 of 10",
+  "label": "Partial-replay pilot (b_only): entries of B recalled at 300 updates",
+  "src": "phonebook/experiments/partial_replay_development_v1/prepared/*/evaluation-0300.json",
+  "how": "strict generation counts"
+ },
+ "par_b_only_unrep": {
+  "v": "0 of 10",
+  "label": "Partial-replay pilot (b_only): unreplayed entries of A recalled at 300 updates",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_b_only_rep": {
+  "v": "n/a",
+  "label": "Partial-replay pilot (b_only): replayed entries of A recalled",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_b_only_probe": {
+  "v": "0 of 3",
+  "label": "Partial-replay pilot (b_only): fixed probe entries recalled",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_m1_B": {
+  "v": "10 of 10",
+  "label": "Partial-replay pilot (m1): entries of B recalled at 300 updates",
+  "src": "phonebook/experiments/partial_replay_development_v1/prepared/*/evaluation-0300.json",
+  "how": "strict generation counts"
+ },
+ "par_m1_unrep": {
+  "v": "0 of 9",
+  "label": "Partial-replay pilot (m1): unreplayed entries of A recalled at 300 updates",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_m1_rep": {
+  "v": "1 of 1",
+  "label": "Partial-replay pilot (m1): replayed entries of A recalled",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_m1_probe": {
+  "v": "0 of 3",
+  "label": "Partial-replay pilot (m1): fixed probe entries recalled",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_m2_B": {
+  "v": "10 of 10",
+  "label": "Partial-replay pilot (m2): entries of B recalled at 300 updates",
+  "src": "phonebook/experiments/partial_replay_development_v1/prepared/*/evaluation-0300.json",
+  "how": "strict generation counts"
+ },
+ "par_m2_unrep": {
+  "v": "0 of 8",
+  "label": "Partial-replay pilot (m2): unreplayed entries of A recalled at 300 updates",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_m2_rep": {
+  "v": "2 of 2",
+  "label": "Partial-replay pilot (m2): replayed entries of A recalled",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_m2_probe": {
+  "v": "0 of 3",
+  "label": "Partial-replay pilot (m2): fixed probe entries recalled",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_m5_B": {
+  "v": "10 of 10",
+  "label": "Partial-replay pilot (m5): entries of B recalled at 300 updates",
+  "src": "phonebook/experiments/partial_replay_development_v1/prepared/*/evaluation-0300.json",
+  "how": "strict generation counts"
+ },
+ "par_m5_unrep": {
+  "v": "0 of 5",
+  "label": "Partial-replay pilot (m5): unreplayed entries of A recalled at 300 updates",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_m5_rep": {
+  "v": "5 of 5",
+  "label": "Partial-replay pilot (m5): replayed entries of A recalled",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_m5_probe": {
+  "v": "0 of 3",
+  "label": "Partial-replay pilot (m5): fixed probe entries recalled",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_full_B": {
+  "v": "10 of 10",
+  "label": "Partial-replay pilot (full): entries of B recalled at 300 updates",
+  "src": "phonebook/experiments/partial_replay_development_v1/prepared/*/evaluation-0300.json",
+  "how": "strict generation counts"
+ },
+ "par_full_unrep": {
+  "v": "n/a",
+  "label": "Partial-replay pilot (full): unreplayed entries of A recalled at 300 updates",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_full_rep": {
+  "v": "10 of 10",
+  "label": "Partial-replay pilot (full): replayed entries of A recalled",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "par_full_probe": {
+  "v": "3 of 3",
+  "label": "Partial-replay pilot (full): fixed probe entries recalled",
+  "src": "same",
+  "how": "strict generation counts"
+ },
+ "audit_runs": {
+  "v": "609",
+  "label": "Training runs audited (weeks of Oct 7, Nov 3, Nov 13)",
+  "src": "phonebook/RESULTS.md 'Checking this'; counted: 159 + 432 + 18 metrics.csv files",
+  "how": "counted metrics.csv files per week folder: 159 (Oct 7), 432 (Oct 31 folder, run the week of Nov 3), 18 (Nov 13); the audit statement itself is the repo's"
+ },
+ "sept_runs": {
+  "v": "8",
+  "label": "Runs of the Sept 30 week",
+  "src": "phonebook/experiments/week_2026-09-30",
+  "how": "counted metrics.csv files"
+ },
+ "cfg_runs": {
+  "v": "126",
+  "label": "Capacity runs whose training settings were read from their own protocol.json",
+  "src": "each run's protocol.json under phonebook/experiments/week_2026-10-31 and week_2026-11-13",
+  "how": "read from the protocol.json of every capacity run: 96 E4 + 12 E6 + 18 E7 = 126 runs, no mismatch"
+ },
+ "layers": {
+  "v": "2",
+  "label": "Transformer layers in every capacity run",
+  "src": "each run's protocol.json under phonebook/experiments/week_2026-10-31 and week_2026-11-13",
+  "how": "read from the protocol.json of every capacity run: 96 E4 + 12 E6 + 18 E7 = 126 runs, no mismatch"
+ },
+ "heads": {
+  "v": "2",
+  "label": "Attention heads in every capacity run",
+  "src": "each run's protocol.json under phonebook/experiments/week_2026-10-31 and week_2026-11-13",
+  "how": "read from the protocol.json of every capacity run: 96 E4 + 12 E6 + 18 E7 = 126 runs, no mismatch"
+ },
+ "batch": {
+  "v": "64",
+  "label": "Batch size of every capacity run",
+  "src": "each run's protocol.json under phonebook/experiments/week_2026-10-31 and week_2026-11-13",
+  "how": "read from the protocol.json of every capacity run: 96 E4 + 12 E6 + 18 E7 = 126 runs, no mismatch"
+ },
+ "epochs_e4": {
+  "v": "1000",
+  "label": "Epochs of every E4 run",
+  "src": "each run's protocol.json under phonebook/experiments/week_2026-10-31 and week_2026-11-13",
+  "how": "read from the protocol.json of every capacity run: 96 E4 + 12 E6 + 18 E7 = 126 runs, no mismatch"
+ },
+ "epochs_e6": {
+  "v": "4000",
+  "label": "Epochs of every E6 and E7 run",
+  "src": "each run's protocol.json under phonebook/experiments/week_2026-10-31 and week_2026-11-13",
+  "how": "read from the protocol.json of every capacity run: 96 E4 + 12 E6 + 18 E7 = 126 runs, no mismatch"
+ },
+ "log_every": {
+  "v": "10",
+  "label": "Epochs between logged recall counts (epochs 10, 20, ..., 4000: 400 logged epochs)",
+  "src": "metrics.csv of every E6/E7 run",
+  "how": "asserted: the logged epochs are exactly 10, 20, ..., 4000 in all 30 runs"
+ },
+ "n_logged": {
+  "v": "400",
+  "label": "Logged epochs per E6/E7 run",
+  "src": "metrics.csv of every E6/E7 run",
+  "how": "4000 epochs / 10"
+ },
+ "cut_epoch": {
+  "v": "2000",
+  "label": "Epoch after which arm S multiplies the learning rate by 0.1",
+  "src": "each run's protocol.json under phonebook/experiments/week_2026-10-31 and week_2026-11-13",
+  "how": "lr_schedule = step:2000:0.1 in all 9 arm S runs"
+ },
+ "cut_first_logged": {
+  "v": "2010",
+  "label": "First logged epoch after the cut (epochs 1-2000 use the base rate)",
+  "src": "completion_core/schedule.py",
+  "how": "milestones counted strictly below the epoch"
+ },
+ "cut_factor": {
+  "v": "0.1",
+  "label": "Factor applied to the learning rate in arm S after epoch 2000",
+  "src": "each run's protocol.json under phonebook/experiments/week_2026-10-31 and week_2026-11-13",
+  "how": "lr_schedule = step:2000:0.1"
+ },
+ "wd_w": {
+  "v": "0.0",
+  "label": "AdamW weight decay in arm W",
+  "src": "each run's protocol.json under phonebook/experiments/week_2026-10-31 and week_2026-11-13",
+  "how": "per-run weight_decay = 0.0 in all 9 arm W runs; the optimizer-level default of 0.1 is overridden"
+ },
+ "clip": {
+  "v": "1.0",
+  "label": "Gradient clip of every capacity run",
+  "src": "each run's protocol.json under phonebook/experiments/week_2026-10-31 and week_2026-11-13",
+  "how": "read from the protocol.json of every capacity run: 96 E4 + 12 E6 + 18 E7 = 126 runs, no mismatch"
+ },
+ "params64_640": {
+  "v": "110,592 to 110,656",
+  "label": "Parameters of the width-64 models at the 640-entry rung (E6 and E7, 3 book seeds)",
+  "src": "phonebook/results/e6_cells.csv, e7w_cells.csv; protocol.json",
+  "how": "[110656, 110656, 110592] identical in E6, arm W and arm S"
+ },
+ "bpp_lb8": {
+  "v": "0.213",
+  "label": "Bits per parameter lower bound after E6, width 8",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "20 x 32.575 / 3,064 (median parameters of the E6 runs)"
+ },
+ "bpp_lb16": {
+  "v": "0.566",
+  "label": "Bits per parameter lower bound after E6, width 16",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "160 x 32.575 / 9,216 (median parameters of the E6 runs)"
+ },
+ "bpp_lb32": {
+  "v": "0.339",
+  "label": "Bits per parameter lower bound after E6, width 32",
+  "src": "phonebook/results/e6_cells.csv, e6_extension.json, fig_e6_curves.csv",
+  "how": "320 x 32.575 / 30,720 (median parameters of the E6 runs)"
+ },
+ "cap_ratio": {
+  "v": "2.00 and 2.00",
+  "label": "E4 capacity ratios when the width doubles (16 to 32, 32 to 64)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "226/113 and 453/226"
+ },
+ "par_ratio": {
+  "v": "3.33 and 3.60",
+  "label": "E4 parameter ratios when the width doubles (16 to 32, 32 to 64)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "30,720/9,216 and 110,656/30,720"
+ },
+ "e4_next8_n": {
+  "v": "20",
+  "label": "E4: first rung that failed at width 8 (entries)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e4_next8_at1000": {
+  "v": "18 / 18 / 14",
+  "label": "E4: entries recalled at epoch 1000 by that rung, width 8, seeds 1/2/3",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e4_next16_n": {
+  "v": "160",
+  "label": "E4: first rung that failed at width 16 (entries)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e4_next16_at1000": {
+  "v": "128 / 157 / 116",
+  "label": "E4: entries recalled at epoch 1000 by that rung, width 16, seeds 1/2/3",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e4_next32_n": {
+  "v": "320",
+  "label": "E4: first rung that failed at width 32 (entries)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e4_next32_at1000": {
+  "v": "316 / 309 / 314",
+  "label": "E4: entries recalled at epoch 1000 by that rung, width 32, seeds 1/2/3",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e4_next64_n": {
+  "v": "640",
+  "label": "E4: first rung that failed at width 64 (entries)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e4_next64_at1000": {
+  "v": "628 / 620 / 613",
+  "label": "E4: entries recalled at epoch 1000 by that rung, width 64, seeds 1/2/3",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e4_plateau": {
+  "v": "96% to 99%",
+  "label": "E4 widths 32 and 64: share of the next rung's entries recalled at epoch 1000 (range over 6 runs)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e4_int_specs": {
+  "v": "7",
+  "label": "E4 specs cut off by the one interruption (of 24)",
+  "src": "phonebook/experiments/week_2026-10-31/README.md, Incidents",
+  "how": "7 `__interrupted` folders counted on disk; the README says 7 of 24 specs"
+ },
+ "e4_int_repro": {
+  "v": "21",
+  "label": "Runs finished before the interruption that reproduced exactly in the rerun",
+  "src": "phonebook/experiments/week_2026-10-31/README.md, Incidents",
+  "how": "stated by the repo; not recomputed here"
+ },
+ "e3_bestk": {
+  "v": "3, 3, 5, 5",
+  "label": "E3: k with the smallest median time at lr 0.003, 0.001, 0.0003, 0.0001",
+  "src": "phonebook/results/e3_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv); ties go to the smaller k"
+ },
+ "e3_saved": {
+  "v": "4, 2, 6, 22",
+  "label": "E3: updates saved against k = 1 at those four learning rates",
+  "src": "phonebook/results/e3_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e3_saved_pct": {
+  "v": "18%, 5%, 6%, 8%",
+  "label": "E3: the same savings as a share of the k = 1 median",
+  "src": "phonebook/results/e3_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv); 4/22, 2/41, 6/103, 22/263"
+ },
+ "e3_saved_lo": {
+  "v": "2",
+  "label": "E3: smallest saving in updates",
+  "src": "phonebook/results/e3_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e3_saved_hi": {
+  "v": "22",
+  "label": "E3: largest saving in updates",
+  "src": "phonebook/results/e3_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e3_sign_k2": {
+  "v": "11 faster, 0 tied, 1 slower of 12 pairs; p = 0.0063",
+  "label": "E3 (exploratory): k = 2 against k = 1 over 3 checkpoints x 4 learning rates, two-sided sign test",
+  "src": "phonebook/results/e3_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv); ties dropped from the sign test"
+ },
+ "e3_sign_k9": {
+  "v": "4 faster, 0 tied, 8 slower of 12 pairs; p = 0.3877",
+  "label": "E3 (exploratory): k = 9 against k = 1 over 3 checkpoints x 4 learning rates, two-sided sign test",
+  "src": "phonebook/results/e3_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv); ties dropped from the sign test"
+ },
+ "e5_runs_lr001": {
+  "v": "108",
+  "label": "E5 runs at lr 0.001 (6 phonebooks x 3 inits x 6 values of k)",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_runs_other": {
+  "v": "72",
+  "label": "E5 runs at each of the other two learning rates (6 x 3 x 4 values of k)",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_plain_runs": {
+  "v": "18",
+  "label": "E5 plain fine-tuning control runs (no copy of A)",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_lr003_med": {
+  "v": "19.0, 17.5, 19.0, 25.5",
+  "label": "E5 median updates at lr 0.003, k = 1, 2, 3, 5",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_lr003_faster": {
+  "v": "5, 1, 0",
+  "label": "E5 phonebooks (of 6) faster than k = 1 at lr 0.003, k = 2, 3, 5",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_lr003_gain": {
+  "v": "+1.0, \u22120.5, \u22126.0",
+  "label": "E5 median updates saved at lr 0.003, k = 2, 3, 5",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_lr0003_med": {
+  "v": "96.5, 93.5, 91.5, 96.5",
+  "label": "E5 median updates at lr 0.0003, k = 1, 2, 3, 5",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_lr0003_faster": {
+  "v": "5, 5, 3",
+  "label": "E5 phonebooks (of 6) faster than k = 1 at lr 0.0003, k = 2, 3, 5",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_lr0003_gain": {
+  "v": "+7.0, +9.0, +2.0",
+  "label": "E5 median updates saved at lr 0.0003, k = 2, 3, 5",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_bclock": {
+  "v": "2.0, 3.0, 3.5, 4.0, 4.5",
+  "label": "E5 (exploratory) B clock: median updates sooner than k = 1 that B is first fully recalled, k = 2, 3, 4, 5, 9",
+  "src": "phonebook/experiments/week_2026-10-31/",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_aclock": {
+  "v": "18.0, 30.0, 36.0, 39.5, 44.0, 56.0",
+  "label": "E5 (exploratory) A clock: median update from which A stays fully recalled, k = 1, 2, 3, 4, 5, 9",
+  "src": "phonebook/experiments/week_2026-10-31/",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_alater": {
+  "v": "1, 2, 9, 12, 15, 18",
+  "label": "E5 (exploratory): runs (of 18) in which A's return is later than B's first full recall, k = 1, 2, 3, 4, 5, 9",
+  "src": "phonebook/experiments/week_2026-10-31/",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_bclock_2": {
+  "v": "2.0",
+  "label": "E5 B clock saving at k = 2",
+  "src": "same",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_bclock_9": {
+  "v": "4.5",
+  "label": "E5 B clock saving at k = 9",
+  "src": "same",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_aclock_1": {
+  "v": "18.0",
+  "label": "E5 A clock at k = 1",
+  "src": "same",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_aclock_9": {
+  "v": "56.0",
+  "label": "E5 A clock at k = 9",
+  "src": "same",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_alater_1": {
+  "v": "1",
+  "label": "E5 runs (of 18) where A is the later clock at k = 1",
+  "src": "same",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_alater_9": {
+  "v": "18",
+  "label": "E5 runs (of 18) where A is the later clock at k = 9",
+  "src": "same",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_updates_per_seq": {
+  "v": "10 + 10k",
+  "label": "Sequences in one update at k copies of B (one copy of A = 10 entries; one copy of B = 10 entries)",
+  "src": "phonebook/docs/defense/replay-ratio-e3-e5.md R17",
+  "how": "median updates x (10 + 10k) reproduces the sequences row"
+ },
+ "par_b_only_seq": {
+  "v": "3,000",
+  "label": "Partial-replay pilot (b_only): sequences processed in 300 updates",
+  "src": "phonebook/docs/review-2026-10-20/partial-replay-execution.md",
+  "how": "arithmetic: 300 updates x (10 entries of B + replayed entries of A)"
+ },
+ "par_m1_seq": {
+  "v": "3,300",
+  "label": "Partial-replay pilot (m1): sequences processed in 300 updates",
+  "src": "phonebook/docs/review-2026-10-20/partial-replay-execution.md",
+  "how": "arithmetic: 300 updates x (10 entries of B + replayed entries of A)"
+ },
+ "par_m2_seq": {
+  "v": "3,600",
+  "label": "Partial-replay pilot (m2): sequences processed in 300 updates",
+  "src": "phonebook/docs/review-2026-10-20/partial-replay-execution.md",
+  "how": "arithmetic: 300 updates x (10 entries of B + replayed entries of A)"
+ },
+ "par_m5_seq": {
+  "v": "4,500",
+  "label": "Partial-replay pilot (m5): sequences processed in 300 updates",
+  "src": "phonebook/docs/review-2026-10-20/partial-replay-execution.md",
+  "how": "arithmetic: 300 updates x (10 entries of B + replayed entries of A)"
+ },
+ "par_full_seq": {
+  "v": "6,000",
+  "label": "Partial-replay pilot (full): sequences processed in 300 updates",
+  "src": "phonebook/docs/review-2026-10-20/partial-replay-execution.md",
+  "how": "arithmetic: 300 updates x (10 entries of B + replayed entries of A)"
+ },
+ "seeds": {
+  "v": "3",
+  "label": "Book seeds per rung (1, 2, 3; the training seed equals the book seed)",
+  "src": "each run's protocol.json under phonebook/experiments/week_2026-10-31 and week_2026-11-13",
+  "how": "seeds 1, 2, 3 in every one of the 126 capacity runs"
+ },
+ "pass_need": {
+  "v": "2",
+  "label": "Seeds (of 3) that must reach 100% at some logged epoch for a rung to pass",
+  "src": "phonebook/preregistration/e7_predictions.json (definitions); phonebook/RESULTS.md claims 14, 17, 18",
+  "how": "rule fixed before the runs: at least 2 of 3 book seeds perfect at some logged epoch within the budget"
+ },
+ "hold_need": {
+  "v": "50",
+  "label": "Logged epochs (of the last 100) that must be at 100% for a run to hold",
+  "src": "phonebook/preregistration/e7_predictions.json (definitions); phonebook/RESULTS.md claims 14, 17, 18",
+  "how": "rule fixed before the runs: at least 50 of the 100 logged epochs in 3001-4000 have every entry recalled"
+ },
+ "hold_of": {
+  "v": "100",
+  "label": "Logged epochs in the holding window (3001 to 4000)",
+  "src": "phonebook/preregistration/e7_predictions.json (definitions); phonebook/RESULTS.md claims 14, 17, 18",
+  "how": "100 logged epochs, every 10th"
+ },
+ "hold_from": {
+  "v": "3001",
+  "label": "First epoch of the holding window",
+  "src": "phonebook/preregistration/e7_predictions.json (definitions); phonebook/RESULTS.md claims 14, 17, 18",
+  "how": "rule fixed before the runs"
+ },
+ "hold_to": {
+  "v": "4000",
+  "label": "Last epoch of the holding window",
+  "src": "phonebook/preregistration/e7_predictions.json (definitions); phonebook/RESULTS.md claims 14, 17, 18",
+  "how": "rule fixed before the runs"
+ },
+ "settle_need": {
+  "v": "50",
+  "label": "Consecutive logged epochs at 100% after which a run counts as settled (used to define a dip)",
+  "src": "phonebook/docs/defense/capacity-e4-e6.md C37 and glossary; week_2026-11-13/README.md",
+  "how": "the repo's definition; verify_capacity.py uses the same 50"
+ },
+ "dip2_end": {
+  "v": "3990",
+  "label": "E7 arm W width 64 seed 2: last logged epoch of its dip",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7_w64_runs": {
+  "v": "6",
+  "label": "E7 width-64 runs (2 arms x 3 seeds); every one recalls 640 of 640 at epoch 4000",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7w_passbud": {
+  "v": "2000",
+  "label": "E7 arm W: first passing budget at every width (epochs)",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "e7s_passbud": {
+  "v": "3000",
+  "label": "E7 arm S: first passing budget at every width (epochs)",
+  "src": "phonebook/results/e7w_cells.csv, e7s_cells.csv, e7w_extension.json, e7s_extension.json, fig_e7_curves.csv",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "lr_cut": {
+  "v": "0.0001",
+  "label": "Learning rate of arm S after epoch 2000",
+  "src": "each run's protocol.json under phonebook/experiments/week_2026-10-31 and week_2026-11-13",
+  "how": "0.001 x 0.1"
+ },
+ "e7_hold_lines": {
+  "v": "6",
+  "label": "E7: locked prediction lines on seeds that hold 100% (3 widths x 2 arms)",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "the repo's own scorer output; read, not recomputed"
+ },
+ "e7_hold_lines_hit": {
+  "v": "5",
+  "label": "E7: those lines that hit",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "the repo's own scorer output; read, not recomputed"
+ },
+ "e7_seed_lines_n": {
+  "v": "24",
+  "label": "E7: locked lines on seeds perfect, passing, first passing budget and ending at 100%",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "the repo's own scorer output; read, not recomputed; all hit"
+ },
+ "e7_pred_exact_seed_lines": {
+  "v": "18",
+  "label": "E7: how many of those lines hit exactly",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "the repo's own scorer output; read, not recomputed; the repo's claim 17 says 18 exactly"
+ },
+ "q4_pred": {
+  "v": "3",
+  "label": "E7 miss: predicted seeds that hold 100%, arm W width 16",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "the repo's own scorer output; read, not recomputed"
+ },
+ "q4_act": {
+  "v": "2",
+  "label": "E7 miss: actual seeds that hold 100%, arm W width 16",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "the repo's own scorer output; read, not recomputed; also recomputed (w_hold16)"
+ },
+ "q6_range": {
+  "v": "0.9934 to 1.0000",
+  "label": "E7 miss: locked range for arm W width-64 mean share recalled, epochs 3001-4000",
+  "src": "phonebook/results/e7_scores.json",
+  "how": "the repo's own scorer output; read, not recomputed"
+ },
+ "book_n": {
+  "v": "10",
+  "label": "Entries in each replay-experiment book (A and B)",
+  "src": "phonebook/results/e1_endpoints.csv, e2_endpoints.csv",
+  "how": "every recount asserts that A and B counts are whole numbers out of 10 (Val Seq Acc x 10, Train Seq Acc x (10 a + 10 b))"
+ },
+ "replay_a_end": {
+  "v": "10",
+  "label": "Replay: entries of A recalled at 100 and at 300 updates, every scenario",
+  "src": "phonebook/results/e1_endpoints.csv, e2_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "replay_b_end": {
+  "v": "10",
+  "label": "Replay: entries of B recalled at 100 and at 300 updates, every scenario",
+  "src": "phonebook/results/e1_endpoints.csv, e2_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "replay_sum": {
+  "v": "20",
+  "label": "Replay: A plus B recalled",
+  "src": "phonebook/results/e1_endpoints.csv, e2_endpoints.csv",
+  "how": "10 + 10"
+ },
+ "plain_a_end": {
+  "v": "0",
+  "label": "Plain fine-tuning: entries of A recalled at 100 and at 300 updates, every scenario",
+  "src": "phonebook/results/e1_endpoints.csv, e2_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "plain_b_end": {
+  "v": "10",
+  "label": "Plain fine-tuning: entries of B recalled at 100 and at 300 updates, every scenario",
+  "src": "phonebook/results/e1_endpoints.csv, e2_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "l2_ref_n": {
+  "v": "12",
+  "label": "Readouts of replay (and of plain fine-tuning) shown in the L2-SP chart: 6 scenarios x 100 and 300 updates",
+  "src": "phonebook/results/e1_endpoints.csv, e2_endpoints.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e3_ckpts": {
+  "v": "3",
+  "label": "Phase-A checkpoints in E3 (one phonebook)",
+  "src": "phonebook/results/e3_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv); 60 runs = 3 checkpoints x 5 values of k x 4 learning rates"
+ },
+ "e5_pairs": {
+  "v": "18",
+  "label": "E5 single-run pairs against k = 1 (6 phonebooks x 3 inits)",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_single_k9_slower": {
+  "v": "17",
+  "label": "E5 single runs (of 18) where k = 9 is slower than k = 1",
+  "src": "phonebook/results/e5_cells.csv",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "e5_noise_seeds": {
+  "v": "5",
+  "label": "Other shuffle seeds per E5 noise configuration (6 runs per configuration: shuffle seeds 1, 2, 3, 4, 5 and the main 42)",
+  "src": "phonebook/results/e5_cells.csv; docs/defense/replay-ratio-e3-e5.md R07",
+  "how": "recomputed from the raw per-update logs (phonebook/experiments/week_2026-10-07 and week_2026-10-31, metrics.csv)"
+ },
+ "d1_shared": {
+  "v": "20",
+  "label": "d1: shared logged updates compared per run",
+  "src": "phonebook/experiments/week_2026-10-07/d1_logging_interval/compare_with_e1b.json, compare_with_e1.json",
+  "how": "compared_epochs in the repo's comparison file; counted here, runs not repeated"
+ },
+ "d1_mism_e1b": {
+  "v": "0",
+  "label": "d1: mismatching cells against the E1b runs (3 runs)",
+  "src": "phonebook/experiments/week_2026-10-07/d1_logging_interval/compare_with_e1b.json, compare_with_e1.json",
+  "how": "length of the mismatch lists, counted here"
+ },
+ "d1_mism_e1": {
+  "v": "32, 9 and 32",
+  "label": "d1: mismatching cells against the E1 runs (checkpoints 42, 123, 999)",
+  "src": "phonebook/experiments/week_2026-10-07/d1_logging_interval/compare_with_e1b.json, compare_with_e1.json",
+  "how": "length of the mismatch lists, counted here"
+ },
+ "example_line": {
+  "v": "Devey Brownton=566-258-4587",
+  "label": "First line of the 14-entry book (book seed 1)",
+  "src": "phonebook/inputs/capacity_seed1_n14.txt",
+  "how": "read from the file"
+ },
+ "rung_spacing": {
+  "v": "a factor of 2 at the small end and about 1.4 higher up",
+  "label": "Spacing of the rungs on each width's ladder",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "ratios of consecutive rungs: exactly 2.0, or between 1.40 and 1.43 (square root of 2, rounded to whole entries)"
+ },
+ "e7_next_up": {
+  "v": "226, 453 and 905",
+  "label": "Next rung above E7's passes on the ladders of widths 16, 32 and 64 (entries)",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json; phonebook/RESULTS.md next steps",
+  "how": "ladders read from the E4 runs; the same numbers are in RESULTS.md"
+ },
+ "fp_cap8": {
+  "v": "1000 / never / 730",
+  "label": "E4 width 8: first epoch at 100% at the 14-entry capacity rung, seeds 1/2/3",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "fp_cap16": {
+  "v": "970 / 1000 / 920",
+  "label": "E4 width 16: first epoch at 100% at the 113-entry capacity rung, seeds 1/2/3",
+  "src": "phonebook/results/e4_cells.csv, e4_capacity.json",
+  "how": "recomputed from the raw per-epoch logs (phonebook/experiments/week_2026-10-31 and week_2026-11-13, metrics.csv)"
+ },
+ "upe_list": {
+  "v": "1, 2, 4 and 8",
+  "label": "Updates per epoch at the E4 capacity rungs of widths 8, 16, 32, 64 (14, 113, 226, 453 entries)",
+  "src": "defense sheet C45; train.py DataLoader (batch 64, no drop_last)",
+  "how": "ceil(entries / 64)"
+ },
+ "upd_list": {
+  "v": "1,000, 2,000, 4,000 and 8,000",
+  "label": "Updates in 1000 epochs at those rungs",
+  "src": "defense sheet C45",
+  "how": "updates per epoch x 1000"
+ },
+ "sept_answers": {
+  "v": "400",
+  "label": "Generated answers in the 8 runs of the week of September 30, audited by that week's own script",
+  "src": "phonebook/RESULTS.md, Checking this",
+  "how": "read from the repo; not recomputed"
+ },
+ "audit_answers": {
+  "v": "37,602",
+  "label": "Generated answers covered by the separate audit of the weeks of October 7, November 3 and November 13",
+  "src": "phonebook/RESULTS.md, Checking this",
+  "how": "read from the repo; not recomputed"
+ },
+ "audit_split": {
+  "v": "159 + 432 + 18",
+  "label": "metrics.csv files counted in the weeks of October 7, November 3 (folder week_2026-10-31) and November 13",
+  "src": "phonebook/experiments/",
+  "how": "counted on disk, leaving out the 7 interrupted E4 spec folders; the sum is 609"
+ },
+ "par_matrix_runs": {
+  "v": "90",
+  "label": "Runs in the provisional partial-replay confirmation design (not run)",
+  "src": "phonebook/docs/next-step-decision-2026-10-21.md",
+  "how": "read from the decision note"
+ },
+ "xcheck_n": {
+  "v": "11",
+  "label": "Derived tables and curve files of the repo compared with the recomputed values",
+  "src": "phonebook/results/*.csv",
+  "how": "E4, E6, E7 arm W and arm S cell tables; the E6 and E7 curve files; the E1, E1b, E2, E3 and E5 tables"
+ },
+ "xcheck_rows": {
+  "v": "16,146",
+  "label": "Rows compared in those tables",
+  "src": "phonebook/results/*.csv",
+  "how": "sum of the rows each comparison printed"
+ },
+ "xcheck_bad": {
+  "v": "0",
+  "label": "Mismatches found in those comparisons",
+  "src": "phonebook/results/*.csv",
+  "how": "sum of the mismatch counts each comparison printed; asserted 0"
+ }
+}

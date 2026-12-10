@@ -1,0 +1,153 @@
+{
+ "plain_b": {
+  "updates": 300,
+  "seqs": 3000,
+  "A_all": [
+   0,
+   10
+  ],
+  "A_replayed": [
+   0,
+   0
+  ],
+  "A_unreplayed": [
+   0,
+   10
+  ],
+  "A_probe": [
+   0,
+   3
+  ],
+  "B": [
+   10,
+   10
+  ],
+  "probe_exposed": false
+ },
+ "partial_m1_seed1701": {
+  "updates": 300,
+  "seqs": 3300,
+  "A_all": [
+   1,
+   10
+  ],
+  "A_replayed": [
+   1,
+   1
+  ],
+  "A_unreplayed": [
+   0,
+   9
+  ],
+  "A_probe": [
+   0,
+   3
+  ],
+  "B": [
+   10,
+   10
+  ],
+  "probe_exposed": false
+ },
+ "partial_m2_seed1701": {
+  "updates": 300,
+  "seqs": 3600,
+  "A_all": [
+   2,
+   10
+  ],
+  "A_replayed": [
+   2,
+   2
+  ],
+  "A_unreplayed": [
+   0,
+   8
+  ],
+  "A_probe": [
+   0,
+   3
+  ],
+  "B": [
+   10,
+   10
+  ],
+  "probe_exposed": false
+ },
+ "partial_m5_seed1701": {
+  "updates": 300,
+  "seqs": 4500,
+  "A_all": [
+   5,
+   10
+  ],
+  "A_replayed": [
+   5,
+   5
+  ],
+  "A_unreplayed": [
+   0,
+   5
+  ],
+  "A_probe": [
+   0,
+   3
+  ],
+  "B": [
+   10,
+   10
+  ],
+  "probe_exposed": false
+ },
+ "full_replay": {
+  "updates": 300,
+  "seqs": 6000,
+  "A_all": [
+   10,
+   10
+  ],
+  "A_replayed": [
+   10,
+   10
+  ],
+  "A_unreplayed": [
+   0,
+   0
+  ],
+  "A_probe": [
+   3,
+   3
+  ],
+  "B": [
+   10,
+   10
+  ],
+  "probe_exposed": true
+ },
+ "fresh_joint": {
+  "updates": 300,
+  "seqs": 6000,
+  "A_all": [
+   10,
+   10
+  ],
+  "A_replayed": [
+   10,
+   10
+  ],
+  "A_unreplayed": [
+   0,
+   0
+  ],
+  "A_probe": [
+   3,
+   3
+  ],
+  "B": [
+   10,
+   10
+  ],
+  "probe_exposed": true
+ },
+ "problems": []
+}
