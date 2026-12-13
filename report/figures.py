@@ -6,11 +6,11 @@ Reads only committed result files: fig_e4_capacity.csv (E4 capacities), fig_e7_c
 E6/E7 runs at widths 16, 32 and 64) and the extension tables e6_extension.json, e7w_extension.json and e7s_extension.json (the pass flags).
 Writes two PDFs:
 
-    fig_capacity.pdf    how many phonebook entries each width holds: E4's capacity at four epoch budgets (blue ramp), and the 4,000-epoch
-                        rungs of E6 (gray), E7 arm W (orange, weight decay 0) and E7 arm S (green, learning rate x0.1 after epoch 2,000),
+    fig_capacity.pdf    how many phone book entries each width holds: E4's capacity at four epoch budgets (blue ramp), and the 4,000-epoch
+                        rungs of E6 (gray), E7 arm W (orange, weight decay 0.0) and E7 arm S (green, learning rate times 0.1 after epoch 2,000),
                         each marked passed or not passed.
     fig_e7_curves.pdf   the share of entries recalled over training at widths 16, 32 and 64: mean of the three seeds with the min-max band,
-                        for E6, arm W and arm S. The y axis starts at 90%; the one dip after settling that it cuts off is written out.
+                        for E6, arm W and arm S. The y axis starts at 90%; for each arm, the lowest dip after settling that it cuts off is written out.
 
 Every figure is at most 5.5 in wide (the text width), every label is at least 8 pt, fonts are embedded as TrueType (pdf.fonttype 42, never
 Type 3) and no creation date is written, so rendering the same data twice gives the same bytes. Existing files are never overwritten
@@ -201,7 +201,7 @@ def build_capacity_figure(data: dict):
         ax.yaxis.set_minor_locator(NullLocator())
         ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}"))
         ax.set_xlabel("embedding width d", fontsize=LABEL_SIZE)
-        ax.set_ylabel("phonebook entries", fontsize=LABEL_SIZE)
+        ax.set_ylabel("phone book entries", fontsize=LABEL_SIZE)
         fig.legend(handles=budget_lines, title="E4 capacity by training length", loc="lower left", bbox_to_anchor=(0.02, 0.0), ncol=2,
                    fontsize=SMALL, title_fontsize=SMALL, columnspacing=1.0, handlelength=1.6, alignment="left")
         fig.legend(handles=mark_lines, title=f"{data['train_epochs']:,}-epoch rungs", loc="lower right", bbox_to_anchor=(0.99, 0.0), ncol=2,
@@ -246,10 +246,10 @@ def build_curves_figure(summary: dict):
                 ax.set_ylabel("entries recalled", fontsize=LABEL_SIZE)
         handles = [Line2D([], [], color=COLORS["E6"], linewidth=1.4), Line2D([], [], color=COLORS["W"], linewidth=1.4),
                    Line2D([], [], color=COLORS["S"], linewidth=1.4), Line2D([], [], color=AXIS, linewidth=0.8, linestyle=(0, (3, 3)))]
-        labels = ["E6 (weight decay 0.1)", "arm W (weight decay 0)", f"arm S (rate x0.1 after epoch {S_CUT_EPOCH:,})", "arm S step-down"]
+        labels = ["E6 (weight decay 0.1)", "arm W (weight decay 0.0)", f"arm S (learning rate times 0.1 after epoch {S_CUT_EPOCH:,})", "arm S step-down"]
         fig.legend(handles=handles, labels=labels, loc="lower center", bbox_to_anchor=(0.5, 0.06), ncol=2, fontsize=SMALL, columnspacing=1.5,
                    handlelength=1.8)
-        fig.text(0.125, 0.012, "Line: mean of 3 seeds. Band: lowest to highest seed. The y axis starts at 90%.", fontsize=SMALL, color=INK_2)
+        fig.text(0.125, 0.012, "Line: mean of three seeds. Band: lowest to highest seed. The y axis starts at 90%.", fontsize=SMALL, color=INK_2)
         return fig
 
 

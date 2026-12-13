@@ -22,13 +22,17 @@
 
 \input{numbers}
 
+% The author's name, printed under the title and written into the PDF's author field.
+\newcommand{\reportauthor}{[[R6: author]]}
+
 \title{Capacity of Tiny Transformers for Random Phone Numbers: Width, Training Length and Weight Decay}
 
 \author{%
-  [[R6: author]]\\
+  \reportauthor\\
   Deep Network Understanding Lab\\
   Dickinson College
 }
+\hypersetup{pdftitle={Capacity of Tiny Transformers for Random Phone Numbers: Width, Training Length and Weight Decay}, pdfauthor={\reportauthor}}
 
 \begin{document}
 
@@ -64,7 +68,7 @@ Section~\ref{sec:related} relates the work to earlier studies, Section~\ref{sec:
 
 The closest work is that of \citet{allenzhu2024physics}, who count the bits of knowledge a language model stores with an information-theoretic measure, rather than judging the model by its average loss or by benchmarks. For GPT-2-style models of one million to half a billion parameters, trained on synthetic biographies of ten thousand to ten million people, they report about two bits of knowledge per parameter when every fact is seen a thousand times, and at least one bit when it is seen a hundred times. Their measure is loss-based: it is computed from the loss summed over the tokens that carry the knowledge, and it gives partial credit for facts that are only partly learned. They tune the learning rate and the weight decay for each data size.
 
-This report complements theirs at the opposite end of the scale and differs from it in the setting. We train transformers with \num{design.layers} layers and \num{design.heads} heads and \num{e4.params.w8} to \num{e4.params.w64} parameters on at most \num{design.rung.last} random name-to-phone-number entries, require exact recall of every entry, keep the learning rate constant except for one step-down in one arm of E7, and read training length in epochs, from \num{design.budget.1} to \num{design.epochs.e6}, where one epoch is one exposure of each entry. Our bits per parameter are lower bounds under this stricter criterion, so we do not compare them with theirs (Section~\ref{sec:results} says how they are counted), and we do not reproduce their result: nothing here was run at their scale or on their data.
+This report complements theirs at the opposite end of the scale and differs from it in the setting. We train transformers with \num{design.layers} layers and \num{design.heads} heads and \num{e4.params.w8} to \num{e4.params.w64} parameters on at most \num{design.rung.last} random name-to-number entries, require exact recall of every entry, keep the learning rate constant except for one step-down in one arm of E7, and read training length in epochs, from \num{design.budget.1} to \num{design.epochs.e6}, where one epoch is one exposure of each entry. Our bits per parameter are lower bounds under this stricter criterion, so we do not compare them with theirs (Section~\ref{sec:results} says how they are counted), and we do not reproduce their result: nothing here was run at their scale or on their data.
 
 \citet{zhang2017understanding} showed that standard image-classification networks trained with stochastic gradient methods easily fit a random labeling of their training data, a phenomenon they report to be qualitatively unaffected by explicit regularization. Our work complements theirs by asking, for small transformers and a table of random entries, how many entries fit rather than whether a fit is possible, and how the answer moves with the width, the training length and, in one experiment, the weight decay.
 
@@ -181,7 +185,7 @@ The limits follow from what was run. Every capacity is a lower bound: E6 lifted 
 \label{sec:conclusion}
 
 % claim: CL-1, CL-3
-We measured how many random name-to-phone-number entries two-layer transformers of widths 8, 16, 32 and 64 memorize exactly. Within \num{design.epochs.e4} epochs the capacities are \num{e4.cap.w8.b1000}, \num{e4.cap.w16.b1000}, \num{e4.cap.w32.b1000} and \num{e4.cap.w64.b1000} entries (\emph{Established} for this budget, learning rate and exact-recall criterion), and after \num{design.epochs.e6} epochs the first rung that failed passes at widths 8, 16 and 32 and not at width 64 (\emph{Established} by the pre-registered rule, on E4's books).
+We measured how many random name-to-number entries two-layer transformers of widths 8, 16, 32 and 64 memorize exactly. Within \num{design.epochs.e4} epochs the capacities are \num{e4.cap.w8.b1000}, \num{e4.cap.w16.b1000}, \num{e4.cap.w32.b1000} and \num{e4.cap.w64.b1000} entries (\emph{Established} for this budget, learning rate and exact-recall criterion), and after \num{design.epochs.e6} epochs the first rung that failed passes at widths 8, 16 and 32 and not at width 64 (\emph{Established} by the pre-registered rule, on E4's books).
 
 % claim: CL-2, CL-6, CL-7
 Capacity is limited by training time more than by parameter count (\emph{Supported}; not shown for width 64), and the weight decay is what kept width 64 from passing and widths 16 and 32 from holding full recall in E6 (\emph{Supported}): with the decay at \num{design.wd.w} and nothing else changed, the \num{e6.n.w64}-entry rung passes. Every capacity is a lower bound, and the entries memorized amount to less than one bit per parameter in every case. The natural next steps are to run the rungs above the passes (\num{e6.next.w8}, \num{e7.next.w16}, \num{e7.next.w32} and \num{e7.next.w64} entries at widths 8, 16, 32 and 64) and longer training, to add a step-down that keeps the per-step decay, which would separate the step size from the decay, to try weight decays between \num{design.wd.w} and \num{design.wd.default}, and to vary the shape of the model and the kind of data.\label{endcontent}
@@ -191,7 +195,7 @@ Capacity is limited by training time more than by parameter count (\emph{Support
 
 \appendix
 
-\section{Use Of Artificial Intelligence}
+\section{Use of Artificial Intelligence}
 
 [[R6: Use of Artificial Intelligence. It must say that Claude drafted the first version of the Related Work, Experimental Design and Results sections (2026-11-20) and of the title, abstract, introduction, discussion and conclusion (2026-12-06), and what the author changed.]]
 

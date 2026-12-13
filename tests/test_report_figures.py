@@ -282,7 +282,7 @@ def test_the_curves_figure_plots_the_mean_and_the_range_of_each_arm_at_each_widt
             assert ys.max() == pytest.approx(max(summary[(arm, d)]["high"])) and ys.min() == pytest.approx(min(summary[(arm, d)]["low"]))
 
 
-def test_the_curves_figure_says_in_words_the_one_dip_after_settling_that_the_axis_cuts_off(built):
+def test_the_curves_figure_says_in_words_the_lowest_dip_after_settling_that_the_axis_cuts_off(built):
     texts = [" ".join(t.get_text().split()) for ax in built["curves"].axes for t in ax.texts]    # the note wraps onto two lines
     assert [t for t in texts if "down to" in t] == ["arm W: down to 25 of 640"]
 
@@ -456,7 +456,7 @@ def test_the_curves_figure_axis_starts_where_its_footnote_says(built):
     fig = built["curves"]
     assert [ax.get_ylim()[0] for ax in fig.axes] == [0.9, 0.9, 0.9] and all(ax.get_ylim()[1] > 1.0 for ax in fig.axes)
     assert [t.get_text() for t in fig.texts if "y axis starts" in t.get_text()] == [
-        "Line: mean of 3 seeds. Band: lowest to highest seed. The y axis starts at 90%."]
+        "Line: mean of three seeds. Band: lowest to highest seed. The y axis starts at 90%."]
     assert all(ax.get_xlim() == (0, 4000) for ax in fig.axes)
 
 
@@ -467,8 +467,8 @@ def test_the_curves_legend_states_each_arms_setting_and_the_settings_are_the_pro
     assert (E6_WEIGHT_DECAY, w, s) == (0.1, 0.0, "step:2000:0.1")
     fig = figures.build_curves_figure(figures.curve_summary(read_table(RESULTS / "fig_e7_curves.csv")))
     (legend,) = fig.legends
-    assert [t.get_text() for t in legend.get_texts()] == ["E6 (weight decay 0.1)", "arm W (weight decay 0)",
-                                                            "arm S (rate x0.1 after epoch 2,000)", "arm S step-down"]
+    assert [t.get_text() for t in legend.get_texts()] == ["E6 (weight decay 0.1)", "arm W (weight decay 0.0)",
+                                                            "arm S (learning rate times 0.1 after epoch 2,000)", "arm S step-down"]
 
 
 def test_the_capacity_legends_name_the_budgets_and_the_marks(built):
@@ -619,7 +619,7 @@ def test_every_tick_label_axis_label_and_title_says_what_it_should(built):
     (ax,) = cap.axes
     assert [t.get_text() for t in ax.get_xticklabels()] == ["8", "16", "32", "64"]
     assert [t.get_text() for t in ax.get_yticklabels()] == ["10", "20", "40", "80", "160", "320", "640"]
-    assert (ax.get_xlabel(), ax.get_ylabel()) == ("embedding width d", "phonebook entries")
+    assert (ax.get_xlabel(), ax.get_ylabel()) == ("embedding width d", "phone book entries")
     assert all([t.get_text() for t in a.get_xticklabels()] == ["0", "2,000", "4,000"] for a in cur.axes)
     assert [t.get_text() for t in cur.axes[0].get_yticklabels()] == ["90%", "95%", "100%"]
     assert [a.get_yticklabels() for a in cur.axes[1:]] == [[], []]                 # the inner panels share the y axis and do not repeat it
