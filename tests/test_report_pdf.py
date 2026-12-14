@@ -7,9 +7,11 @@ the installed TeX) and run the real tools; like the gate's integration tests the
 from __future__ import annotations
 
 import io
+import re
 import shutil
 import subprocess
 import sys
+import zlib
 from pathlib import Path
 
 import pytest
@@ -69,9 +71,12 @@ def which_except(*missing: str):
 
 @pytest.fixture
 def pdf(tmp_path) -> Path:
-    path = tmp_path / "report.pdf"
-    path.write_bytes(b"%PDF-fake")
-    return path
+    return hand_pdf(tmp_path / "report.pdf", [(612, 792, "Capacity"), (612, 792, "Next")])   # a real file: check_pdf reads where its text is drawn
+
+
+@pytest.fixture
+def one_page_pdf(tmp_path) -> Path:
+    return hand_pdf(tmp_path / "one.pdf", [(612, 792, "Capacity")])
 
 
 # ---- page sizes -----------------------------------------------------------------------------------------------------------------------------
@@ -416,6 +421,174 @@ def test_a_tool_that_does_not_finish_is_a_gate_error(pdf):
         cp.check_pdf(pdf, "report", hangs, which_everything)
 
 
+# ---- text placed off the page ---------------------------------------------------------------------------------------------------------------
+LETTER_BOX = (0.0, 0.0, 612.0, 792.0)
+# shortened from what pdfTeX wrote on page 7 of the report on 2026-12-13: font expansion turned one line's move into -15,164 pt, so the line was
+# drawn off the page; the spaces are kerns inside the TJ arrays, and a change of font on the same line starts a new TJ without a move
+GLITCH = (b"BT /F92 9.9626 Tf 108 280.84 Td [(Capacity)]TJ/F92 9.9626 Tf -15163.875 0 Td [(is)-250(limited)-250(by)-250(\\050)]TJ/F103 9.9626 Tf "
+          b"[(Supported)]TJ/F92 9.9626 Tf [-27(;)-250(not)]TJ/F92 9.9626 Tf/F92 9.9626 Tf 1.02 0 0 1 108 263.088 Tm [(64\\051,)-256(and)]TJ ET")
+
+
+def test_text_inside_the_page_is_not_off_the_page():
+    assert cp.off_page_text(b"BT /F1 10 Tf 108 700 Td [(Capacity)-250(of)]TJ 0 -12 Td (the model) Tj ET", LETTER_BOX) == []
+
+
+def test_the_line_that_pdftex_moved_off_the_page_is_found_with_its_position_and_its_text():
+    assert cp.off_page_text(GLITCH, LETTER_BOX) == [(-15055.875, 280.84, "is limited by (Supported; not")]
+
+
+@pytest.mark.parametrize("move, where", [(b"0 -2000 Td", (108.0, -1300.0)), (b"0 900 Td", (108.0, 1600.0)), (b"700 0 Td", (808.0, 700.0))])
+def test_text_moved_below_above_or_right_of_the_page_is_found(move, where):
+    assert cp.off_page_text(b"BT 108 700 Td " + move + b" (gone) Tj ET", LETTER_BOX) == [(*where, "gone")]
+
+
+def test_a_move_off_the_page_and_back_with_no_text_drawn_out_there_is_fine():
+    assert cp.off_page_text(b"BT 108 700 Td -20000 0 Td 20000 -12 Td (back) Tj ET", LETTER_BOX) == []
+
+
+def test_each_run_of_text_off_the_page_is_one_entry_and_text_back_on_the_page_ends_it():
+    content = b"BT 108 700 Td -20000 0 Td (a) Tj (b) Tj 0 -12 Td (c) Tj 20000 -12 Td (on) Tj -20000 0 Td (d) Tj ET"
+    assert cp.off_page_text(content, LETTER_BOX) == [(-19892.0, 700.0, "ab c"), (-19892.0, 676.0, "d")]
+
+
+def test_pieces_of_text_on_one_line_join_without_a_space_and_a_new_line_or_a_kern_of_a_word_space_adds_one():
+    assert cp.off_page_text(b"BT -500 9 Td [(par)]TJ [(t)-333(one)]TJ [(two)]TJ T* (three) Tj (four) ' ET", LETTER_BOX) == [(-500.0, 9.0, "part onetwo three four")]
+
+
+def test_a_new_text_object_starts_again_at_the_origin():
+    assert cp.off_page_text(b"BT -50000 0 Td ET BT 100 100 Td (fine) Tj ET", LETTER_BOX) == []
+
+
+def test_tm_sets_the_position_instead_of_moving_it():
+    assert cp.off_page_text(b"BT 5000 0 Td 1 0 0 1 100 100 Tm (fine) Tj 1 0 0 1 100 900 Tm (high) Tj ET", LETTER_BOX) == [(100.0, 900.0, "high")]
+
+
+def test_t_star_and_the_quote_operators_move_down_by_the_leading_from_tl_or_td():
+    assert cp.off_page_text(b"BT 14 TL 100 20 Td (a) Tj T* (b) Tj (c) ' ET", LETTER_BOX) == [(100.0, -8.0, "c")]
+    assert cp.off_page_text(b"BT 100 100 Td 0 -60 TD (a) Tj T* (b) Tj ET", LETTER_BOX) == [(100.0, -20.0, "b")]
+    assert cp.off_page_text(b"BT 14 TL 100 5 Td 1 2 (d) \" ET", LETTER_BOX) == [(100.0, -9.0, "d")]
+
+
+def test_the_graphics_state_moves_the_text_and_q_and_cap_q_save_and_restore_it():
+    assert cp.off_page_text(b"q 1 0 0 1 0 -1000 cm BT 100 100 Td (low) Tj ET Q BT 100 100 Td (fine) Tj ET", LETTER_BOX) == [(100.0, -900.0, "low")]
+    assert cp.off_page_text(b"q 2 0 0 2 0 0 cm BT 100 200 Td (big) Tj ET Q", LETTER_BOX) == []
+    assert cp.off_page_text(b"q 2 0 0 2 0 0 cm BT 100 500 Td (big) Tj ET Q", LETTER_BOX) == [(200.0, 1000.0, "big")]
+
+
+@pytest.mark.parametrize("x, off", [(-0.5, False), (-1.0, False), (-1.5, True), (612.9, False), (613.5, True)])
+def test_text_may_start_up_to_one_point_outside_the_page(x, off):
+    assert bool(cp.off_page_text(b"BT %.1f 100 Td (x) Tj ET" % x, LETTER_BOX)) is off
+
+
+def test_the_box_of_the_page_is_used_not_a_fixed_size():
+    assert cp.off_page_text(b"BT 50 50 Td (in) Tj 100 0 Td (out) Tj ET", (10.0, 10.0, 100.0, 100.0)) == [(150.0, 50.0, "out")]
+
+
+def test_numbers_and_operators_inside_strings_are_text_not_moves():
+    content = b"BT 100 100 Td (-50000 0 Td \\(T*\\) a \\(b\\) c) Tj (x (nested) y) Tj [(T) 120 (d)] TJ <48656c6c6f> Tj ET"
+    assert cp.off_page_text(content, LETTER_BOX) == []
+    assert cp.off_page_text(b"BT -5000 0 Td [<48656c6c6f> -333 (\\101\\(b\\))] TJ ET", LETTER_BOX) == [(-5000.0, 0.0, "Hello A(b)")]
+
+
+def test_an_inline_image_does_not_confuse_the_reader():
+    assert cp.off_page_text(b"BI /W 2 /H 1 /BPC 8 /CS /G ID \x00\xff Td 9 EI BT 100 100 Td (fine) Tj ET", LETTER_BOX) == []
+
+
+def test_text_off_the_page_is_cut_to_a_readable_length():
+    [(_, _, text)] = cp.off_page_text(b"BT -5000 0 Td (" + b"word " * 40 + b") Tj ET", LETTER_BOX)
+    assert len(text) <= 80 and text.endswith("...")
+
+
+def content_pdf(contents: list[bytes | list[bytes]], *, compress: bool = False, object_stream: bool = False, box_on_parent: bool = False,
+                count: int | None = None, filter_name: str | None = None) -> bytes:
+    """A PDF file as bytes with the given content stream(s) on each page, for the reader of page contents (no xref table: it does not use one)."""
+    objects: dict[int, bytes] = {1: b"<< /Type /Catalog /Pages 2 0 R >>"}
+    in_stream: dict[int, bytes] = {}
+    kids, number = [], 3
+    box = b"/MediaBox [0 0 612 792]"
+    for page in contents:
+        streams = page if isinstance(page, list) else [page]
+        refs = []
+        page_number, number = number, number + 1
+        for body in streams:
+            data = zlib.compress(body) if compress else body
+            name = filter_name or ("FlateDecode" if compress else None)
+            filter_entry = f" /Filter /{name}".encode() if name else b""
+            objects[number] = b"<< /Length %d%s >>\nstream\n" % (len(data), filter_entry) + data + b"\nendstream"
+            refs.append(b"%d 0 R" % number)
+            number += 1
+        target = b"[" + b" ".join(refs) + b"]" if len(refs) > 1 else refs[0]
+        dictionary = b"<< /Type /Page /Parent 2 0 R " + (b"" if box_on_parent else box) + b" /Contents " + target + b" >>"
+        (in_stream if object_stream else objects)[page_number] = dictionary
+        kids.append(b"%d 0 R" % page_number)
+    objects[2] = (b"<< /Type /Pages /Kids [" + b" ".join(kids) + b"] /Count %d " % (len(kids) if count is None else count)
+                  + (box if box_on_parent else b"") + b" >>")
+    if in_stream:
+        header = b" ".join(b"%d %d" % (n, sum(len(v) + 1 for v in list(in_stream.values())[:i])) for i, n in enumerate(in_stream))
+        body = header + b"\n" + b"".join(v + b"\n" for v in in_stream.values())
+        data = zlib.compress(body)
+        objects[number] = b"<< /Type /ObjStm /N %d /First %d /Length %d /Filter /FlateDecode >>\nstream\n" % (len(in_stream), len(header) + 1, len(data)) + data + b"\nendstream"
+    out = bytearray(b"%PDF-1.5\n%\xe2\xe3\xcf\xd3\n")
+    for n in sorted(objects):
+        out += b"%d 0 obj\n" % n + objects[n] + b"\nendobj\n"
+    return bytes(out + b"trailer\n<< /Root 1 0 R >>\n%%EOF\n")
+
+
+def test_page_contents_gives_each_pages_content_and_box_in_page_order():
+    assert cp.page_contents(content_pdf([b"BT (one) Tj ET", b"BT (two) Tj ET"])) == [(b"BT (one) Tj ET", LETTER_BOX), (b"BT (two) Tj ET", LETTER_BOX)]
+
+
+def test_page_contents_inflates_compressed_streams_and_joins_a_pages_streams_in_order():
+    pages = cp.page_contents(content_pdf([[b"BT 100 100 Td", b"(two parts) Tj ET"]], compress=True))
+    assert [content for content, _ in pages] == [b"BT 100 100 Td\n(two parts) Tj ET"]
+
+
+def test_page_contents_reads_pages_kept_in_an_object_stream_and_a_box_set_on_the_parent():
+    assert cp.page_contents(content_pdf([b"(a) Tj", b"(b) Tj"], object_stream=True, box_on_parent=True)) == [(b"(a) Tj", LETTER_BOX), (b"(b) Tj", LETTER_BOX)]
+
+
+def test_page_contents_does_not_read_endstream_or_obj_inside_binary_stream_data_as_structure():
+    tricky = b"BT (endstream 9 0 obj << /Type /Page >> endobj) Tj ET"
+    assert cp.page_contents(content_pdf([tricky, b"BT (b) Tj ET"])) == [(tricky, LETTER_BOX), (b"BT (b) Tj ET", LETTER_BOX)]
+
+
+@pytest.mark.parametrize("data, said", [
+    (b"this is not a PDF", "no page tree"),
+    (content_pdf([b"(a) Tj", b"(b) Tj"], count=3), "says it has 3 pages but"),
+    (content_pdf([b"(a) Tj"], filter_name="DCTDecode"), "DCTDecode"),
+    (content_pdf([b"(a) Tj"], filter_name="FlateDecode"), "could not inflate"),
+])
+def test_page_contents_that_it_cannot_read_is_an_error_not_a_pass(data, said):
+    with pytest.raises(gate.GateError, match=re.escape(said)):
+        cp.page_contents(data)
+
+
+def test_placement_problems_names_the_page_the_position_and_the_text():
+    pages = [(b"BT 100 700 Td (fine) Tj ET", LETTER_BOX), (GLITCH, LETTER_BOX)]
+    assert cp.placement_problems(pages) == ['page 2 draws text off the page at (-15055.88, 280.84) pt, on a page of 612 x 792 pt: "is limited by (Supported; not"']
+
+
+def test_check_pdf_finds_text_drawn_off_the_page_after_the_other_problems(tmp_path):
+    path = tmp_path / "glitch.pdf"
+    path.write_bytes(content_pdf([b"BT 100 700 Td (fine) Tj ET", GLITCH], compress=True))
+    fake = FakePoppler(fonts=FONT_HEADER + PLAIN_FONT)
+    assert cp.check_pdf(path, "report", fake, which_everything).problems == [
+        "font Helvetica (Type 1) is not embedded",
+        'page 2 draws text off the page at (-15055.88, 280.84) pt, on a page of 612 x 792 pt: "is limited by (Supported; not"']
+
+
+def test_check_pdf_whose_page_tree_lists_other_pages_than_pdfinfo_counts_is_a_gate_error(one_page_pdf):
+    with pytest.raises(gate.GateError, match="pdfinfo counts 2 pages, but the page tree of the file lists 1"):
+        cp.check_pdf(one_page_pdf, "report", FakePoppler(), which_everything)   # the fake pdfinfo says 2 pages
+
+
+def test_main_exits_with_status_2_when_it_cannot_read_where_the_text_is(tmp_path):
+    path = tmp_path / "odd.pdf"
+    path.write_bytes(b"%PDF-1.4 with no page tree")
+    code, out, err = run_main([str(path), "--kind", "report"])
+    assert (code, out) == (2, "") and err.startswith("check_pdf could not run: ") and "no page tree" in err
+
+
 # ---- main -----------------------------------------------------------------------------------------------------------------------------------
 def run_main(argv, fake=None, which=which_everything):
     out, err = io.StringIO(), io.StringIO()
@@ -429,7 +602,8 @@ def test_main_passes_with_exit_status_0_and_prints_the_measurements(pdf):
     assert out.splitlines() == [f"{pdf}: 2 pages of 612 x 792 pt; 1 font, all embedded; text found on every page", "PASS: the PDF is a good report"]
 
 
-def test_main_reports_the_size_a_viewer_shows_for_a_turned_page(pdf):
+def test_main_reports_the_size_a_viewer_shows_for_a_turned_page(one_page_pdf):
+    pdf = one_page_pdf
     code, out, err = run_main([str(pdf), "--kind", "report"], FakePoppler(info=pdfinfo_out([("612", "792")], rotations=[90]), text="words\f"))
     assert (code, err) == (1, "")
     assert out.splitlines() == [f"{pdf}: 1 page of 792 x 612 pt; 1 font, all embedded; text found on every page", "FAIL: 1 problem",
@@ -441,12 +615,14 @@ def test_main_exits_with_status_2_when_pdfinfo_gives_no_rotation_lines(pdf):
     assert (code, out) == (2, "") and err.startswith("check_pdf could not run: pdfinfo listed the rotation")
 
 
-def test_main_says_poster_for_a_poster(pdf):
+def test_main_says_poster_for_a_poster(one_page_pdf):
+    pdf = one_page_pdf
     code, out, _ = run_main([str(pdf), "--kind", "poster"], FakePoppler(info=pdfinfo_out([("2160", "2880")]), text="words\f"))
     assert code == 0 and out.splitlines()[-1] == "PASS: the PDF is a good poster"
 
 
-def test_main_says_page_and_font_in_the_singular_and_names_the_size_of_every_page(pdf):
+def test_main_says_page_and_font_in_the_singular_and_names_the_size_of_every_page(one_page_pdf):
+    pdf = one_page_pdf
     _, out, _ = run_main([str(pdf), "--kind", "report"], FakePoppler(info=pdfinfo_out([("612", "792")]), text="words\f"))
     assert out.splitlines()[0] == f"{pdf}: 1 page of 612 x 792 pt; 1 font, all embedded; text found on every page"
 
@@ -543,6 +719,7 @@ def test_report_readme_documents_the_pdf_check():
     for needle in ("check_pdf.py", "python -m report.check_pdf", "--kind report", "--kind poster", "test_report_pdf.py", "pdfinfo", "pdffonts"):
         assert needle in text, needle
     assert "as a viewer shows it" in text and "turned by 90 or 270 degrees" in text and "`/Rotate`" in text
+    assert "off the page" in text and "font expansion" in text
 
 
 # ---- real PDFs, real tools ------------------------------------------------------------------------------------------------------------------
@@ -671,3 +848,25 @@ def test_the_lab_template_built_with_tex_is_a_good_report(tmp_path):
     assert build.pdf is not None
     result = cp.check_pdf(build.pdf, "report")
     assert result.problems == [] and len(result.sizes) == len(result.pages) >= 1 and set(result.sizes) == {(612.0, 792.0)}
+
+
+@pytest.mark.integration
+def test_text_that_pdftex_draws_off_the_page_is_found_in_a_real_pdf(tmp_path):
+    (tmp_path / "off.tex").write_text("\\documentclass{article}\n\\usepackage[letterpaper]{geometry}\n\\begin{document}\nCapacity\\hspace*{-20000pt}is limited by training time.\n\n"
+                                      "Second paragraph stays on the page.\n\\end{document}\n", encoding="utf-8")
+    build = gate.build_pdf(tmp_path / "off.tex", tmp_path / "build")
+    assert build.pdf is not None
+    [problem] = cp.check_pdf(build.pdf, "report").problems
+    assert problem.startswith("page 1 draws text off the page at (") and '"is limited by training time."' in problem
+    assert "is limited" not in "".join(gate.pdf_pages(build.pdf))   # the text extraction the gate reads does not see it
+
+
+@pytest.mark.integration
+def test_text_drawn_off_the_page_is_found_in_a_real_pdf_made_without_tex(tmp_path):
+    unembedded = "font Helvetica (Type 1) is not embedded"   # hand_pdf uses Helvetica, which a PDF need not embed
+    assert cp.check_pdf(hand_pdf(tmp_path / "h.pdf", [(612, 792, "Capacity"), (612, 792, "Next")]), "report").problems == [unembedded]
+    data = hand_pdf(tmp_path / "base.pdf", [(612, 792, "Capacity")]).read_bytes()
+    assert data.count(b"72 400 Td") == 1
+    path = tmp_path / "off.pdf"
+    path.write_bytes(data.replace(b"72 400 Td", b"-7 400 Td"))   # same length, so the stream /Length and the xref offsets stay right
+    assert cp.check_pdf(path, "report").problems == [unembedded, 'page 1 draws text off the page at (-7, 400) pt, on a page of 612 x 792 pt: "Capacity"']
