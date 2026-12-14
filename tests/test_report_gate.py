@@ -1,7 +1,8 @@
 """Tests for the report gate wrapper (report/gate.py).
 
-The tests in the first half run against FakeTeX, which stands in for subprocess.run and writes the files a TeX run would write, so they
-need no TeX. The integration tests at the end build the lab's unmodified template with the installed TeX; they must FAIL, not skip, when
+The tests in the first half run against FakeTeX, which stands in for subprocess.run and writes the files a TeX run would write (a small real
+PDF among them, because the gate runs check_pdf, which reads where each page draws its text) and prints what pdftotext, pdfinfo and pdffonts
+print, so they need no TeX. The integration tests at the end build the lab's unmodified template with the installed TeX; they must FAIL, not skip, when
 TeX or pdftotext is missing.
 """
 from __future__ import annotations
@@ -32,6 +33,27 @@ GOOD_TEX = "\\title{" + " ".join(["Word"] * 10) + "}\n" + BARE_TEX.replace("{abs
 GOOD_AUX = "\\newlabel{endcontent}{{3}{2}}\n"
 GOOD_TEXT = "page one\fConclusion\nReferences\n[1] Li\f"  # what pdftotext prints: two pages, 'References' on page 2
 BIB_AUX = "\\bibdata{refs}\n"
+# what pdfinfo and pdffonts print for that PDF: two US letter pages, one embedded font
+GOOD_INFO = "Pages:           2\nPage    1 size:  612 x 792 pts (letter)\nPage    1 rot:   0\nPage    2 size:  612 x 792 pts (letter)\nPage    2 rot:   0\n"
+FONT_HEADER = (
+    "name                                 type              encoding         emb sub uni object ID\n"
+    "------------------------------------ ----------------- ---------------- --- --- --- ---------\n"
+)
+GOOD_FONTS = FONT_HEADER + "ABCDEF+NimbusRomNo9L-Regu             Type 1            Custom           yes yes no       8  0\n"
+PAGE_TEXT = b"BT /F1 10 Tf 108 700 Td (words) Tj ET"
+OFF_PAGE_TEXT = b"BT /F1 10 Tf 108 280 Td (Capacity) Tj -15163.875 0 Td [(is)-250(limited)]TJ 15163.875 -11 Td (64) Tj ET"
+
+
+def small_pdf(contents: list[bytes]) -> bytes:
+    """A PDF file of US letter pages with these content streams (enough for check_pdf, which reads the page tree and the content)."""
+    objects = [b"<< /Type /Catalog /Pages 2 0 R >>", b""]
+    kids = []
+    for content in contents:
+        kids.append(b"%d 0 R" % (len(objects) + 1))
+        objects.append(b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents %d 0 R >>" % (len(objects) + 2))
+        objects.append(b"<< /Length %d >>\nstream\n" % len(content) + content + b"\nendstream")
+    objects[1] = b"<< /Type /Pages /Kids [" + b" ".join(kids) + b"] /Count %d >>" % len(contents)
+    return b"%PDF-1.4\n" + b"".join(b"%d 0 obj\n" % number + body + b"\nendobj\n" for number, body in enumerate(objects, start=1)) + b"%%EOF\n"
 
 
 def which_everything(name: str) -> str:
@@ -46,8 +68,9 @@ class FakeTeX:
     """Stands in for subprocess.run: records every command and writes the files a TeX run would write."""
 
     def __init__(self, aux=(GOOD_AUX, GOOD_AUX), log="", pdf=True, write_outputs=True, pdflatex_code=0, bibtex_code=0,
-                 pdftotext_out=GOOD_TEXT, pdftotext_code=0):
+                 pdftotext_out=GOOD_TEXT, pdftotext_code=0, pdf_contents=(PAGE_TEXT, PAGE_TEXT), pdfinfo_out=GOOD_INFO, pdffonts_out=GOOD_FONTS):
         self.aux_by_pass = list(aux)
+        self.pdf_contents, self.pdfinfo_out, self.pdffonts_out = list(pdf_contents), pdfinfo_out, pdffonts_out
         self.log, self.pdf, self.write_outputs = log, pdf, write_outputs
         self.pdflatex_code, self.bibtex_code = pdflatex_code, bibtex_code
         self.pdftotext_out, self.pdftotext_code = pdftotext_out, pdftotext_code
@@ -68,12 +91,16 @@ class FakeTeX:
                 (out / "main.aux").write_text(self.aux_by_pass[index], encoding="utf-8")
                 (out / "main.log").write_text(self.log, encoding="utf-8")
                 if self.pdf:
-                    (out / "main.pdf").write_bytes(b"%PDF-fake")
+                    (out / "main.pdf").write_bytes(small_pdf(self.pdf_contents))
             return subprocess.CompletedProcess(command, self.pdflatex_code, "", "")
         if tool == "bibtex":
             return subprocess.CompletedProcess(command, self.bibtex_code, "", "")
         if tool == "pdftotext":
             return subprocess.CompletedProcess(command, self.pdftotext_code, self.pdftotext_out, "pdftotext complaint")
+        if tool == "pdfinfo":
+            return subprocess.CompletedProcess(command, 0, self.pdfinfo_out, "")
+        if tool == "pdffonts":
+            return subprocess.CompletedProcess(command, 0, self.pdffonts_out, "")
         raise AssertionError(f"unexpected command {command}")
 
 
@@ -478,6 +505,66 @@ def test_check_build_unreadable_source_is_a_gate_error(tmp_path):
         gate.check_build(tmp_path / "missing.tex", tmp_path / "build", run=FakeTeX(), which=which_everything)
 
 
+# ---- check_build runs check_pdf ---------------------------------------------------------------------------------------
+
+def test_check_build_runs_check_pdf_on_the_pdf_it_built(tmp_path):
+    tex, out = project(tmp_path)
+    fake = FakeTeX()
+    gate.check_build(tex, out, run=fake, which=which_everything)
+    asked = [command for command, _ in fake.calls if Path(command[0]).name in ("pdfinfo", "pdffonts")]
+    assert [Path(command[0]).name for command in asked] == ["pdfinfo", "pdffonts"]
+    assert all(Path(command[-1]).resolve() == (out / "main.pdf").resolve() for command in asked)
+
+
+def test_check_build_adds_the_problems_of_check_pdf_after_its_own(tmp_path):
+    tex, out = project(tmp_path, BARE_TEX)
+    plain = FONT_HEADER + "Helvetica                            Type 1            WinAnsi          no  no  no       5  0\n"
+    a4 = GOOD_INFO.replace("612 x 792 pts (letter)", "595.276 x 841.89 pts (A4)")
+    problems = gate.check_build(tex, out, run=FakeTeX(log=OVERFULL, pdffonts_out=plain, pdfinfo_out=a4), which=which_everything).problems
+    assert problems == [
+        "overfull box: 12.3pt too wide in paragraph at lines 4--5",
+        "no \\title{...} found in the source",
+        "abstract has 1 word; the guideline asks for 150 to 200",
+        "page 1 is 595.28 x 841.89 pt, but a report page is 612 x 792 pt",
+        "page 2 is 595.28 x 841.89 pt, but a report page is 612 x 792 pt",
+        "font Helvetica (Type 1) is not embedded",
+    ]
+
+
+def test_check_build_finds_text_drawn_off_the_page(tmp_path):
+    tex, out = project(tmp_path)
+    result = gate.check_build(tex, out, run=FakeTeX(pdf_contents=[PAGE_TEXT, OFF_PAGE_TEXT]), which=which_everything)
+    assert result.problems == ['page 2 draws text off the page at (-15055.88, 280) pt, on a page of 612 x 792 pt: "is limited"']
+
+
+def test_main_fails_a_report_that_draws_text_off_the_page(tmp_path, capsys):
+    tex, _ = project(tmp_path)
+    assert gate.main([str(tex)], run=FakeTeX(pdf_contents=[PAGE_TEXT, OFF_PAGE_TEXT]), which=which_everything) == 1
+    out = capsys.readouterr().out
+    assert "FAIL: 1 problem" in out and '  - page 2 draws text off the page at (-15055.88, 280) pt' in out and "PASS" not in out
+
+
+@pytest.mark.parametrize("missing", ["pdfinfo", "pdffonts"])
+def test_main_with_a_tool_of_check_pdf_missing_exits_with_status_2(tmp_path, capsys, missing):
+    tex, _ = project(tmp_path)
+    assert gate.main([str(tex)], run=FakeTeX(), which=which_except(missing)) == 2
+    assert f"{missing} not found on PATH" in capsys.readouterr().err
+
+
+def test_main_exits_with_status_2_when_check_pdf_cannot_read_the_pdf(tmp_path, capsys):
+    tex, _ = project(tmp_path)
+    one_page = "Pages:           1\nPage    1 size:  612 x 792 pts (letter)\nPage    1 rot:   0\n"
+    assert gate.main([str(tex)], run=FakeTeX(pdfinfo_out=one_page), which=which_everything) == 2
+    assert "pdfinfo counts 1 page, but the page tree of the file lists 2" in capsys.readouterr().err
+
+
+def test_check_build_without_a_pdf_does_not_run_check_pdf(tmp_path):
+    tex, out = project(tmp_path)
+    fake = FakeTeX(pdf=False, pdflatex_code=1, log="! Oops.\n")
+    gate.check_build(tex, out, run=fake, which=which_everything)
+    assert "pdfinfo" not in fake.tools() and "pdffonts" not in fake.tools()
+
+
 # ---- main: exit status and what is printed ---------------------------------------------------------------------------
 
 def test_main_passes_with_exit_status_0_and_prints_the_measurements(tmp_path, capsys):
@@ -788,7 +875,10 @@ def test_an_unbreakable_line_that_runs_into_the_margin_is_flagged_from_the_real_
     long_word = "\\texttt{" + "w" * 120 + "}"
     tex, out = template_build(tmp_path, lambda text: text.replace("\\section{Related Work}", "\\section{Related Work}\nSee " + long_word + ".\n"))
     problems = gate.check_build(tex, out).problems
-    assert len(problems) == 1 and re.fullmatch(r"overfull box: \d+\.\d+pt too wide in paragraph at lines \d+--\d+", problems[0]), problems
+    assert len(problems) == 2 and re.fullmatch(r"overfull box: \d+\.\d+pt too wide in paragraph at lines \d+--\d+", problems[0]), problems
+    # the full stop after the word, set in another font, starts past the right edge of the page, so check_pdf finds it too
+    off = re.fullmatch(r'page \d+ draws text off the page at \((\d+(?:\.\d+)?), \d+(?:\.\d+)?\) pt, on a page of 612 x 792 pt: "\."', problems[1])
+    assert off is not None and float(off.group(1)) > 612, problems
 
 
 @pytest.mark.integration
@@ -809,3 +899,12 @@ def test_a_manual_references_heading_next_to_a_bibliography_is_flagged_as_printe
     (tex.parent / "refs.bib").write_text(BIB, encoding="utf-8")
     problems = gate.check_build(tex, out).problems
     assert len(problems) == 1 and re.fullmatch(r"the heading 'References' is printed 2 times \(pages \d+, \d+\)", problems[0]), problems
+
+
+@pytest.mark.integration
+def test_a_line_that_pdftex_draws_off_the_page_fails_the_gate_on_a_real_build(tmp_path):
+    tex, out = template_build(tmp_path, lambda text: text.replace("\\section{Related Work}",
+                                                                 "\\section{Related Work}\nCapacity\\hspace*{-16000pt}is limited by training time.\n\n", 1))
+    problems = gate.check_build(tex, out).problems
+    assert len(problems) == 1 and re.fullmatch(r'page \d+ draws text off the page at \(-\d+(\.\d+)?, \d+(\.\d+)?\) pt, on a page of 612 x 792 pt: '
+                                               r'"is limited by training time\."', problems[0]), problems

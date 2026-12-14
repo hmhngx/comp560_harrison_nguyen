@@ -852,7 +852,7 @@ def test_the_lab_template_built_with_tex_is_a_good_report(tmp_path):
 
 @pytest.mark.integration
 def test_text_that_pdftex_draws_off_the_page_is_found_in_a_real_pdf(tmp_path):
-    (tmp_path / "off.tex").write_text("\\documentclass{article}\n\\usepackage[letterpaper]{geometry}\n\\begin{document}\nCapacity\\hspace*{-20000pt}is limited by training time.\n\n"
+    (tmp_path / "off.tex").write_text("\\documentclass{article}\n\\usepackage[letterpaper]{geometry}\n\\begin{document}\nCapacity\\hspace*{-16000pt}is limited by training time.\n\n"
                                       "Second paragraph stays on the page.\n\\end{document}\n", encoding="utf-8")
     build = gate.build_pdf(tmp_path / "off.tex", tmp_path / "build")
     assert build.pdf is not None

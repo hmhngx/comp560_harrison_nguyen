@@ -1,4 +1,4 @@
-r"""Check a finished PDF before it is handed in: page size, embedded fonts and extractable text.
+r"""Check a finished PDF before it is handed in: page size, embedded fonts, extractable text and no text drawn off the page.
 
     python -m report.check_pdf report.pdf --kind report
     python -m report.check_pdf poster.pdf --kind poster
@@ -7,8 +7,8 @@ Every page of a report must be 612 x 792 pt (US letter) and every page of a post
 turned by 90 or 270 degrees with /Rotate counts with its width and height swapped, as pdflscape makes one). Every font the file
 lists must be embedded. Every page must give some text back to pdftotext, and none may hold a glyph that pdftotext could not map to a character
 ("(cid:N)" or U+FFFD). No page may draw text outside itself: pdfTeX with microtype's font expansion once moved a line of the report 15,164 pt off
-the page, where no viewer and no text extraction shows it (see off_page_text). A report that gate.py passes can still fail here: the gate reads the
-text of the pages, not their size, their fonts or where their text is drawn.
+the page, where no viewer and no text extraction shows it (see off_page_text). gate.py runs these checks on every report it builds; run this
+module by hand for the poster or for a PDF made some other way.
 
 Exit status: 0 when every check passed; 1 when the checks ran and found problems; 2 when they could not run (a tool is missing, a tool did not finish or
 failed, which includes a file that is not a PDF, or the file does not exist).

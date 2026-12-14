@@ -4,13 +4,15 @@ r"""Command-line wrapper for the report gate: build the report with TeX, then ch
 
 It runs pdflatex (and bibtex once, when the document has a bibliography) and repeats pdflatex until the .aux file stops changing. It then
 extracts the text of every page with pdftotext and gives the source, the .bib files, the .aux and .log files and the page texts to
-build_report.check_report and then build_report.polish_problems. The checks read the main .tex file only: files it pulls in with \input or
+build_report.check_report and then build_report.polish_problems. Last it runs report.check_pdf on the PDF as a report: page size, embedded
+fonts, text that extracts, and no text drawn off the page. The checks read the main .tex file only: files it pulls in with \input or
 \include are not followed, so any of them except \input{numbers} (the generated numbers) is itself a problem.
 
 Exit status: 0 when every gate passed; 1 when the gate ran and found problems (a build that produced no PDF counts as a problem); 2 when
-the gate could not run (a tool is missing, a tool did not finish, or the source cannot be read). A missing TeX is never skipped.
+the gate could not run (a tool is missing, a tool did not finish, the source cannot be read, or check_pdf cannot read the PDF). A missing TeX
+is never skipped.
 
-Needs pdflatex, bibtex and pdftotext on PATH; MiKTeX ships all three.
+Needs pdflatex, bibtex, pdftotext, pdfinfo and pdffonts on PATH; MiKTeX ships all five.
 """
 from __future__ import annotations
 
@@ -178,6 +180,8 @@ def check_build(tex_path: Path, out: Path, run: Run = subprocess.run, which: Whi
     pages = pdf_pages(build.pdf, run, which)
     problems += br.check_report(tex, bib_text, build.aux_text, build.log_text, pages)
     problems += br.polish_problems(tex, pages, build.log_text, max_overfull_pt)
+    from report import check_pdf   # here, not at the top: check_pdf imports this module
+    problems += check_pdf.check_pdf(build.pdf, "report", run, which).problems
     return Result(
         problems,
         build.passes,
