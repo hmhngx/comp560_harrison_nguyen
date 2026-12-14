@@ -55,7 +55,22 @@ ZHANG = {           # the page https://arxiv.org/abs/1611.03530 was opened on 20
     "url": "https://arxiv.org/abs/1611.03530",
     "verified": "2026-12-02, https://arxiv.org/abs/1611.03530",
 }
-PINNED = {("misc", "allenzhu2024physics"): ANCHOR, ("inproceedings", "loshchilov2019decoupled"): ADAMW, ("inproceedings", "zhang2017understanding"): ZHANG}
+ALLENZHU = {        # the ICLR 2025 paper: https://proceedings.iclr.cc/paper_files/paper/2025/hash/26d3c9a66836ded8f34a944f2bfe868e-Abstract-Conference.html
+    # was opened on 2026-12-13 (title, these two authors, "International Conference on Learning Representations 2025"); its 10-page PDF has no
+    # appendix and says the learning rates and weight decays are tuned "(see full paper)". The full version is arXiv 2404.05405, whose page,
+    # opened the same day, lists only v1 (8 Apr 2024), the version the report was checked against; ANCHOR above is that arXiv entry.
+    "author": "Allen-Zhu, Zeyuan and Li, Yuanzhi",
+    "title": "{Physics of Language Models: Part 3.3, Knowledge Capacity Scaling Laws}",
+    "booktitle": "International Conference on Learning Representations",
+    "year": "2025",
+    "note": "Full version with appendices",   # plainnat prints it after the URL, which is the full version
+    "eprint": "2404.05405",
+    "archiveprefix": "arXiv",
+    "primaryclass": "cs.CL",
+    "url": "https://arxiv.org/abs/2404.05405",
+    "verified": "2026-12-13, https://arxiv.org/abs/2404.05405",
+}
+PINNED = {("inproceedings", "allenzhu2025physics"): ALLENZHU, ("inproceedings", "loshchilov2019decoupled"): ADAMW, ("inproceedings", "zhang2017understanding"): ZHANG}
 
 
 def entry_text(kind: str, key: str, fields: dict) -> str:
@@ -279,7 +294,7 @@ def test_problems_come_in_file_order_one_line_each():
 def test_the_committed_file_has_exactly_the_three_verified_entries_with_exactly_their_fields():
     entries = cb.parse_bib(BIB.read_text(encoding="utf-8"))
     assert {(e.type, e.key): e.fields for e in entries} == PINNED
-    assert [e.key for e in entries] == ["allenzhu2024physics", "loshchilov2019decoupled", "zhang2017understanding"]
+    assert [e.key for e in entries] == ["allenzhu2025physics", "loshchilov2019decoupled", "zhang2017understanding"]
 
 
 def test_the_committed_file_is_clean_and_ascii():
@@ -306,13 +321,13 @@ def test_main_exit_codes_and_output(tmp_path, capsys):
 
 def test_main_with_a_tex_file_reports_uncited_entries_and_citations_without_an_entry(tmp_path, capsys):
     tex = tmp_path / "main.tex"
-    tex.write_text("Text \\citep{allenzhu2024physics} and \\citet{nobody2020x}. % \\cite{commented2020y}\n", encoding="utf-8")
+    tex.write_text("Text \\citep{allenzhu2025physics} and \\citet{nobody2020x}. % \\cite{commented2020y}\n", encoding="utf-8")
     assert cb.main([str(BIB), "--tex", str(tex)]) == 1
     out = capsys.readouterr().out
     assert "loshchilov2019decoupled: not cited in " in out and "zhang2017understanding: not cited in " in out
     assert "citation key 'nobody2020x' has no entry" in out
-    assert "commented2020y" not in out and "allenzhu2024physics: not cited" not in out
-    tex.write_text("\\citep{allenzhu2024physics,loshchilov2019decoupled,zhang2017understanding}", encoding="utf-8")
+    assert "commented2020y" not in out and "allenzhu2025physics: not cited" not in out
+    tex.write_text("\\citep{allenzhu2025physics,loshchilov2019decoupled,zhang2017understanding}", encoding="utf-8")
     assert cb.main([str(BIB), "--tex", str(tex)]) == 0
     assert capsys.readouterr().out.strip() == f"{BIB}: 3 entries, no problems"
 
@@ -499,7 +514,7 @@ def test_citations_without_an_entry_are_listed_in_sorted_order(tmp_path, capsys)
     assert cb.main([str(BIB), "--tex", str(tex)]) == 1
     lines = capsys.readouterr().out.splitlines()
     assert [line.split(":")[0].split("'")[1] if line.startswith("citation") else line.split(":")[0] for line in lines] == [
-        "allenzhu2024physics", "loshchilov2019decoupled", "zhang2017understanding"] + sorted(keys)
+        "allenzhu2025physics", "loshchilov2019decoupled", "zhang2017understanding"] + sorted(keys)
 
 
 # ---- gaps left by the second planted-bug round -----------------------------------------------------------------------------------------------
@@ -549,7 +564,7 @@ TINY = r"""\documentclass{article}
 \usepackage{url}
 \hyphenpenalty=10000 \exhyphenpenalty=10000 \sloppy
 \begin{document}
-Weight decay follows \citet{loshchilov2019decoupled}; the anchor is \citep{allenzhu2024physics}; random labels are fitted \citep{zhang2017understanding}.
+Weight decay follows \citet{loshchilov2019decoupled}; the anchor is \citep{allenzhu2025physics}; random labels are fitted \citep{zhang2017understanding}.
 \bibliographystyle{plainnat}
 \bibliography{references}
 \end{document}
@@ -579,11 +594,12 @@ def test_pdflatex_and_bibtex_accept_the_file_and_print_all_three_references_exac
     text = " ".join((tmp_path / "tiny.txt").read_text(encoding="utf-8").split())
     assert text.count("References") == 1
     for expected in (
-        "Zeyuan Allen-Zhu and Yuanzhi Li. Physics of Language Models: Part 3.3, Knowledge Capacity Scaling Laws. arXiv preprint arXiv:2404.05405, 2024.",
+        "Zeyuan Allen-Zhu and Yuanzhi Li. Physics of Language Models: Part 3.3, Knowledge Capacity Scaling Laws. In International Conference on Learning Representations, 2025.",
+        "2404.05405. Full version with appendices.",   # the note comes after the URL, which may be broken across lines
         "Ilya Loshchilov and Frank Hutter. Decoupled Weight Decay Regularization. In International Conference on Learning Representations, 2019.",
         "Chiyuan Zhang, Samy Bengio, Moritz Hardt, Benjamin Recht, and Oriol Vinyals. Understanding deep learning requires rethinking generalization. In International Conference on Learning Representations, 2017.",
         "Loshchilov and Hutter [2019]",
-        "[Allen-Zhu and Li, 2024]",
+        "[Allen-Zhu and Li, 2025]",
         "[Zhang et al., 2017]",
     ):
         assert expected in text, (expected, text)

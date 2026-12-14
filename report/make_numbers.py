@@ -229,11 +229,18 @@ def _every_logged_epoch(epochs: list[int], step: int, last: int, rel: str, what:
 
 
 def _dip_min(root: Path, seed: int, n: int, step: int, last: int):
-    """The fewest entries recalled after the run first sat at 100% for SETTLED_RUN consecutive logged epochs; None if it never dipped."""
+    """The dip (see _dip_after_settling) of the E7 arm W run at width 64 with this seed, read from its metrics file."""
     rel = f"{EXPERIMENTS}/week_2026-11-13/e7_w_d64_seed{seed}/s{seed}_n640/d64/metrics.csv"
     rows = [(_whole(r, "Epoch", rel), _recalled(r.get("Train Seq Acc", ""), n, rel)) for r in _csv(root, rel)]
     _every_logged_epoch([e for e, _ in rows], step, last, rel, "the metrics file")
-    rows.sort()
+    return _dip_after_settling(rows, n)
+
+
+def _dip_after_settling(rows: list[tuple[int, int]], n: int):
+    """The fewest entries recalled after the run first sat at 100% for SETTLED_RUN consecutive logged epochs; None if it never dipped.
+
+    rows: (logged epoch, entries recalled) for every logged epoch of the run, in any order; n: the entries in the book."""
+    rows = sorted(rows)
     run = 0
     for i, (_, recalled) in enumerate(rows):
         run = run + 1 if recalled == n else 0
@@ -498,6 +505,8 @@ def build(root: Path | str = ROOT) -> dict[str, str]:
                     out[f"e6.recall4000.w{d}.s{s}"] = str(at_end[0])
                     if d == 64:   # the rung that never reached 100%: the most entries any logged epoch recalled
                         out[f"e6.best.w{d}.s{s}"] = str(max(k for _, k in run))
+                    if d == 8:    # the one width whose E6 runs settle: how far each falls back afterwards
+                        out[f"e6.dipmin.w{d}.s{s}"] = _word(_dip_after_settling(run, n))
                 else:
                     late.append(ext.count(w, "epochs_at_100", "by_seed", str(s), LATE_KEY))
                     if late[-1] > LAST_WINDOW:

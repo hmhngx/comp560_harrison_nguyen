@@ -114,6 +114,9 @@ PINNED = {
     "e7w.mean.w64.early": "0.9928", "e7w.mean.w64.late": "0.9928",
     "e7w.bits.w16": "0.566", "e7w.bits.w32": "0.339", "e7w.bits.w64": "0.188",
     "e7w.dipmin.w64.s1": "390", "e7w.dipmin.w64.s2": "25", "e7w.dipmin.w64.s3": "none",
+    # E6 width 8: the fewest of 20 entries recalled after each run settled (from epochs 1130, 1050 and 2310), recomputed on 2026-12-13 from
+    # phonebook/results/fig_e6_curves.csv: at epochs 3560, 3930 and 3810
+    "e6.dipmin.w8.s1": "14", "e6.dipmin.w8.s2": "18", "e6.dipmin.w8.s3": "18",
     # E7 arm S
     "e7s.first.w16.s1": "2010", "e7s.first.w16.s2": "1210", "e7s.first.w16.s3": "2510",
     "e7s.first.w32.s1": "940", "e7s.first.w32.s2": "2010", "e7s.first.w32.s3": "2010",
@@ -256,6 +259,8 @@ def raw_expected() -> dict[str, str]:
                     out[f"e6.recall4000.w{d}.s{s}"] = str(dict(per_seed[s - 1])[4000])
                     if d == 64:
                         out[f"e6.best.w{d}.s{s}"] = str(max(k for e, k in per_seed[s - 1]))
+                    if d == 8:
+                        out[f"e6.dipmin.w8.s{s}"] = word(dip_min(per_seed[s - 1], n))
                 if arm == "e7w" and d == 64:
                     out[f"e7w.dipmin.w64.s{s}"] = word(dip_min(per_seed[s - 1], n))
         out[f"{arm}.holdingtotal"] = str(total_holding)
@@ -681,6 +686,16 @@ def test_the_deepest_of_several_dips_is_reported(inputs):
     assert mn.build(inputs)["e7w.dipmin.w64.s3"] == "7"
 
 
+def test_the_width_8_dips_of_e6_are_read_from_the_e6_curves(inputs):
+    path = inputs / "phonebook/results/fig_e6_curves.csv"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    [i] = [i for i, line in enumerate(lines) if line == "8,20,1,3560,14"]   # the deepest dip of seed 1
+    lines[i] = "8,20,1,3560,3"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    built = mn.build(inputs)
+    assert (built["e6.dipmin.w8.s1"], built["e6.dipmin.w8.s2"], built["e6.dipmin.w8.s3"]) == ("3", "18", "18")
+
+
 def test_holding_needs_at_least_fifty_of_the_last_hundred(inputs):
     def change(d):
         for seed, count in (("1", 50), ("2", 49), ("3", 100)):
@@ -908,7 +923,7 @@ def test_every_value_equals_the_independent_recompute_from_the_raw_per_run_files
 
 
 def test_the_key_count_is_the_one_the_plan_documents(built):
-    assert len(built) == 307   # e4 39, e6 92 + 3 (best, width 64) + 8 (next, updates), e7w 52, e7s 49, e7 7 + 3 (next), design 29 + 25
+    assert len(built) == 310   # e4 39, e6 92 + 3 (best, width 64) + 3 (dips, width 8) + 8 (next, updates), e7w 52, e7s 49, e7 7 + 3 (next), design 29 + 25
 
 
 def test_build_is_deterministic():
